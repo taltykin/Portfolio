@@ -910,7 +910,71 @@
     .contrib-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .contrib-sum-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.25;
+    }
+
+    .contrib-cum {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .broker-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .bchip {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 980px;
+      border: 1px solid var(--divider);
+      background: #ffffff;
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bchip:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .bchip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .hero-contrib-link {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-sec);
+      background: none;
+      border: none;
+      border-bottom: 1px dashed currentColor;
+      padding: 0 0 1px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-contrib-link:hover {
+      color: var(--ink);
     }
 
     .basis-switch {
@@ -1455,6 +1519,7 @@
 
       <!-- Cashflow (Пополнение / Вывод) Fields -->
       <div id="cashflowFieldsWrap" style="display: none;">
+        <input type="hidden" id="mContribEditId" value="" />
         <div style="font-size: 12px; color: var(--ink-sec); margin-bottom: 12px;">
           Указывайте только внешние вводы (+) и выводы (−) личных денег. Покупки на купоны и дивиденды сюда вносить не нужно.
         </div>
@@ -1469,12 +1534,16 @@
           </div>
         </div>
         <div class="field">
-          <label>Брокер / Комментарий</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label style="margin-bottom:0;">Брокер / Комментарий</label>
+            <button type="button" id="btnCancelContribEdit" class="mini-link" style="display:none; padding:0; font-size:11.5px;" onclick="cancelEditContributionInModal()">Отменить правку</button>
+          </div>
           <input type="text" id="mContribNote" placeholder="Например: Сбер / Финам / Монеты" />
         </div>
-        <div class="contrib-list" id="modalContribList" style="max-height: 170px;"></div>
+        <div class="broker-chips" id="modalBrokerChips"></div>
+        <div class="contrib-list" id="modalContribList" style="max-height: 195px;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600; margin-top:8px;">
-          <span>Всего вложено:</span>
+          <span id="modalContribTotalLabel">Всего вложено:</span>
           <span id="modalContribTotal">0 ₽</span>
         </div>
       </div>
@@ -1774,7 +1843,7 @@
 
       const baseLabel = isToday
         ? `Вчера ${fmtMoney(totalPrevValue)}`
-        : `Вложено ${fmtMoney(netContrib)}`;
+        : `Вложено <button type="button" class="hero-contrib-link" onclick="openCashflowModal()" title="Открыть историю пополнений и выводов">${fmtMoney(netContrib)}</button>`;
 
       document.getElementById("heroSubLine").innerHTML =
         `${baseLabel} · Результат <span class="${plClass}" style="font-weight:600;">${plSign}${fmtMoney(totalPl)} (${plSign}${fmtDecimal(totalPlPct, 2)}%)</span> <span style="margin-left:4px;">за <button type="button" class="${plClass}" onclick="togglePlPeriod()" title="Нажмите для переключения: все время / сегодня" style="font-family:inherit;font-size:15px;font-weight:500;background:none;border:none;border-bottom:1px dashed currentColor;padding:0 0 1px;cursor:pointer;">${periodWord}</button></span>`;
@@ -2283,30 +2352,125 @@
       renderAll();
     }
 
+    let activeBrokerFilter = "Все";
+
+    function inferBrokerTag(note) {
+      const s = (note || "").toLowerCase();
+      if (s.includes("сбер")) return "Сбер";
+      if (s.includes("финам")) return "Финам";
+      if (s.includes("бкс")) return "БКС";
+      if (s.includes("т-инвест") || s.includes("тиньк") || s.includes("т-банк")) return "Т-Инвестиции";
+      if (s.includes("монет") || s.includes("золот") || s.includes("гпз") || s.includes("никола")) return "Золото";
+      if (s.includes("альфа")) return "Альфа";
+      if (s.includes("втб")) return "ВТБ";
+      return "Прочее";
+    }
+
+    function setBrokerFilter(tag) {
+      activeBrokerFilter = tag;
+      renderModalContribList();
+    }
+
+    function openCashflowModal() {
+      openModal(-1);
+      const catSelect = document.getElementById("fCategory");
+      if (catSelect) {
+        catSelect.value = "Пополнение";
+        syncBoardSelect();
+      }
+    }
+
+    function startEditContributionInModal(id) {
+      const item = contributions.find(c => c.id === id);
+      if (!item) return;
+      document.getElementById("mContribEditId").value = String(item.id);
+      document.getElementById("mContribDate").value = item.date;
+      document.getElementById("mContribAmount").value = item.amount;
+      document.getElementById("mContribNote").value = item.note || "";
+      const cancelBtn = document.getElementById("btnCancelContribEdit");
+      if (cancelBtn) cancelBtn.style.display = "inline-block";
+    }
+
+    function cancelEditContributionInModal() {
+      document.getElementById("mContribEditId").value = "";
+      document.getElementById("mContribDate").value = getTodayIso();
+      document.getElementById("mContribAmount").value = "";
+      document.getElementById("mContribNote").value = "";
+      const cancelBtn = document.getElementById("btnCancelContribEdit");
+      if (cancelBtn) cancelBtn.style.display = "none";
+    }
+
     function renderModalContribList() {
-      const sorted = [...contributions].sort((a, b) => b.date.localeCompare(a.date));
       const listEl = document.getElementById("modalContribList");
+      const chipsEl = document.getElementById("modalBrokerChips");
       if (!listEl) return;
-      listEl.innerHTML = sorted.map(c => {
+
+      // Compute cumulative running total chronologically
+      const asc = [...contributions].sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
+      let running = 0;
+      const withCum = asc.map(c => {
+        running += Number(c.amount) || 0;
+        return { ...c, brokerTag: inferBrokerTag(c.note), cumulative: running };
+      });
+
+      // Group sums by broker tag
+      const byBroker = {};
+      withCum.forEach(c => {
+        byBroker[c.brokerTag] = (byBroker[c.brokerTag] || 0) + (Number(c.amount) || 0);
+      });
+
+      const tags = ["Все", ...Object.keys(byBroker).sort((a, b) => byBroker[b] - byBroker[a])];
+      if (!tags.includes(activeBrokerFilter)) activeBrokerFilter = "Все";
+
+      if (chipsEl) {
+        chipsEl.innerHTML = tags.map(t => {
+          const sumTxt = t === "Все" ? "" : ` · ${fmtMoney(byBroker[t])}`;
+          const cls = t === activeBrokerFilter ? "bchip active" : "bchip";
+          const safeT = t.replace(/'/g, "\\'");
+          return `<button type="button" class="${cls}" onclick="setBrokerFilter('${safeT}')">${t}${sumTxt}</button>`;
+        }).join("");
+      }
+
+      const filtered = activeBrokerFilter === "Все"
+        ? withCum
+        : withCum.filter(c => c.brokerTag === activeBrokerFilter);
+
+      const desc = [...filtered].reverse();
+      listEl.innerHTML = desc.length ? desc.map(c => {
         const isPos = Number(c.amount) >= 0;
         return `
           <div class="contrib-row">
             <div class="contrib-meta">
               <span class="contrib-note">${c.note || (isPos ? "Пополнение счёта" : "Вывод средств")}</span>
-              <span class="contrib-date">${formatShortDate(c.date)}</span>
+              <span class="contrib-date">${formatShortDate(c.date)} · ${c.brokerTag}</span>
             </div>
             <div class="contrib-right">
-              <strong class="${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${fmtDecimal(c.amount, 2)} ₽</strong>
-              <button class="mini-del" onclick="deleteContributionFromModal(${c.id})" title="Удалить">✕</button>
+              <div class="contrib-sum-col">
+                <strong class="${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${fmtDecimal(c.amount, 2)} ₽</strong>
+                <span class="contrib-cum">итого ${fmtMoney(c.cumulative)}</span>
+              </div>
+              <button type="button" class="mini-link" onclick="startEditContributionInModal(${c.id})" title="Редактировать">Изм.</button>
+              <button type="button" class="mini-del" onclick="deleteContributionFromModal(${c.id})" title="Удалить">✕</button>
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<div style="padding:14px 4px; font-size:12.5px; color:var(--ink-muted);">Записей пока нет</div>`;
+
+      const totLbl = document.getElementById("modalContribTotalLabel");
       const totEl = document.getElementById("modalContribTotal");
-      if (totEl) totEl.textContent = fmtDecimal(getNetContributionsTotal(), 2) + " ₽";
+      if (totLbl) {
+        totLbl.textContent = activeBrokerFilter === "Все" ? "Всего вложено:" : `Вложено (${activeBrokerFilter}):`;
+      }
+      if (totEl) {
+        const displaySum = activeBrokerFilter === "Все" ? getNetContributionsTotal() : (byBroker[activeBrokerFilter] || 0);
+        totEl.textContent = fmtDecimal(displaySum, 2) + " ₽";
+      }
     }
 
     function deleteContributionFromModal(id) {
+      if (String(document.getElementById("mContribEditId")?.value) === String(id)) {
+        cancelEditContributionInModal();
+      }
       contributions = contributions.filter(c => c.id !== id);
       persist();
       renderModalContribList();
@@ -2434,9 +2598,11 @@
         document.getElementById("fQty").value = "";
         document.getElementById("fAvgPrice").value = "";
         document.getElementById("fCurrPrice").value = "";
+        document.getElementById("mContribEditId").value = "";
         document.getElementById("mContribDate").value = getTodayIso();
         document.getElementById("mContribAmount").value = "";
         document.getElementById("mContribNote").value = "";
+        if (document.getElementById("btnCancelContribEdit")) document.getElementById("btnCancelContribEdit").style.display = "none";
         if (buyMoreBox) buyMoreBox.style.display = "none";
         if (totalSpendWrap) totalSpendWrap.style.display = "block";
       }
@@ -2522,6 +2688,7 @@
       const category = document.getElementById("fCategory").value;
 
       if (category === "Пополнение") {
+        const editIdRaw = document.getElementById("mContribEditId")?.value || "";
         const date = document.getElementById("mContribDate").value;
         const amount = parseFloat(document.getElementById("mContribAmount").value);
         const note = document.getElementById("mContribNote").value.trim();
@@ -2531,16 +2698,30 @@
           return;
         }
 
-        contributions.push({
-          id: Date.now(),
-          date,
-          amount: Number(amount.toFixed(2)),
-          note: note || (amount > 0 ? "Пополнение счёта" : "Вывод средств")
-        });
+        const finalNote = note || (amount > 0 ? "Пополнение счёта" : "Вывод средств");
+        if (editIdRaw) {
+          const targetIdx = contributions.findIndex(c => String(c.id) === String(editIdRaw));
+          if (targetIdx >= 0) {
+            contributions[targetIdx] = {
+              ...contributions[targetIdx],
+              date,
+              amount: Number(amount.toFixed(2)),
+              note: finalNote
+            };
+          }
+        } else {
+          contributions.push({
+            id: Date.now(),
+            date,
+            amount: Number(amount.toFixed(2)),
+            note: finalNote
+          });
+        }
 
+        cancelEditContributionInModal();
         persist();
+        renderModalContribList();
         renderAll();
-        closeModal();
         return;
       }
 
