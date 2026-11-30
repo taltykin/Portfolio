@@ -1549,10 +1549,12 @@
       </div>
 
       <div class="modal-footer" style="justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-muted);">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); flex-wrap: wrap;">
           <button type="button" class="mini-link" style="font-size: 12.5px; padding: 0;" onclick="exportBackup()">сохранить данные</button>
           <span>·</span>
           <button type="button" class="mini-link" style="font-size: 12.5px; padding: 0;" onclick="document.getElementById('importFile').click()">загрузить</button>
+          <span>·</span>
+          <button type="button" class="mini-del" style="font-size: 12.5px; padding: 0; font-weight: 500;" onclick="clearAllPortfolioData()" title="Полностью очистить весь портфель и историю">Удалить</button>
         </div>
         <div style="display: flex; gap: 10px;">
           <button class="link-btn" onclick="closeModal()">Отмена</button>
@@ -1607,9 +1609,14 @@
     const STORAGE_KEY = "gsheets_portfolio_v11";
     const CONTRIB_KEY = "gsheets_contributions_v1";
     const HISTORY_KEY = "gsheets_history_v1";
+    const EMPTY_STATE_KEY = "gsheets_empty_state_v1";
 
-    let holdings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_HOLDINGS);
-    let contributions = JSON.parse(localStorage.getItem(CONTRIB_KEY)) || structuredClone(DEFAULT_CONTRIBUTIONS);
+    const isExplicitlyEmpty = localStorage.getItem(EMPTY_STATE_KEY) === "1";
+    const storedHoldings = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const storedContributions = JSON.parse(localStorage.getItem(CONTRIB_KEY));
+
+    let holdings = isExplicitlyEmpty ? (storedHoldings || []) : (storedHoldings || structuredClone(DEFAULT_HOLDINGS));
+    let contributions = isExplicitlyEmpty ? (storedContributions || []) : (storedContributions || structuredClone(DEFAULT_CONTRIBUTIONS));
     let historySnapshots = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
 
     let activeFilter = "all";
@@ -1775,6 +1782,9 @@
     }
 
     function recordDailySnapshot(totalValue, totalCostBasis) {
+      if (holdings.length === 0 && contributions.length === 0 && historySnapshots.length === 0) {
+        return;
+      }
       const today = getTodayIso();
       const netContrib = Number(getNetContributionsTotal().toFixed(2));
       const valRounded = Number(totalValue.toFixed(2));
@@ -2718,6 +2728,7 @@
           });
         }
 
+        localStorage.removeItem(EMPTY_STATE_KEY);
         cancelEditContributionInModal();
         persist();
         renderModalContribList();
@@ -2846,6 +2857,7 @@
         }
       }
 
+      localStorage.removeItem(EMPTY_STATE_KEY);
       ensureIssuersPopulated();
       persist();
       renderAll();
@@ -3314,6 +3326,31 @@
       URL.revokeObjectURL(url);
     }
 
+    function clearAllPortfolioData() {
+      const ok = confirm("Полностью удалить все позиции, историю пополнений и графики? Дашборд станет полностью пустым.");
+      if (!ok) return;
+
+      holdings = [];
+      contributions = [];
+      historySnapshots = [];
+      expandedIssuers = {};
+      payoutsCache = { updatedAt: 0, bonds: {}, dividends: {} };
+
+      localStorage.setItem(EMPTY_STATE_KEY, "1");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      localStorage.setItem(CONTRIB_KEY, JSON.stringify([]));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify([]));
+      localStorage.removeItem(PAYOUTS_CACHE_KEY);
+
+      updateIssuersDatalist();
+      renderAll();
+      closeModal();
+      closeContribModal();
+
+      const status = document.getElementById("syncStatus");
+      if (status) status.textContent = "Портфель очищен";
+    }
+
     function importBackup(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -3321,6 +3358,7 @@
       reader.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
+          localStorage.removeItem(EMPTY_STATE_KEY);
           if (Array.isArray(data.holdings)) holdings = deduplicateHoldings(data.holdings);
           if (Array.isArray(data.contributions)) contributions = data.contributions;
           if (Array.isArray(data.historySnapshots)) historySnapshots = data.historySnapshots;
@@ -3848,19 +3886,27 @@
     }
 
     (async function bootstrap() {
-      if (!Array.isArray(holdings) || holdings.length === 0) {
-        holdings = structuredClone(DEFAULT_HOLDINGS);
+      const emptyFlag = localStorage.getItem(EMPTY_STATE_KEY) === "1";
+      if (!emptyFlag) {
+        if (!Array.isArray(holdings) || holdings.length === 0) {
+          holdings = structuredClone(DEFAULT_HOLDINGS);
+        } else {
+          holdings = deduplicateHoldings(holdings);
+        }
+        if (!Array.isArray(contributions) || contributions.length === 0) {
+          contributions = structuredClone(DEFAULT_CONTRIBUTIONS);
+        }
       } else {
-        holdings = deduplicateHoldings(holdings);
-      }
-      if (!Array.isArray(contributions) || contributions.length === 0) {
-        contributions = structuredClone(DEFAULT_CONTRIBUTIONS);
+        holdings = Array.isArray(holdings) ? deduplicateHoldings(holdings) : [];
+        contributions = Array.isArray(contributions) ? contributions : [];
       }
       ensureIssuersPopulated();
       persist();
       renderAll();
-      refreshMarketData();
-      syncPayoutsData(false);
+      if (holdings.length > 0) {
+        refreshMarketData();
+        syncPayoutsData(false);
+      }
     })();
   </script>
 </body>
