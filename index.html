@@ -2862,6 +2862,10 @@
       persist();
       renderAll();
       closeModal();
+      if (category === "Облигации" && ticker) {
+        refreshMarketData();
+        syncPayoutsData(true);
+      }
     }
 
     function removeRow(idx) {
@@ -2905,6 +2909,8 @@
       return null;
     }
 
+    let moexBondSpecs = JSON.parse(localStorage.getItem("gsheets_moex_bond_specs_v1") || "{}");
+
     function extractPriceFromMoexJson(json, board) {
       const map = {};
       if (!json || !json.securities || !json.marketdata) return map;
@@ -2914,27 +2920,60 @@
       const sId = sCols.indexOf("SECID");
       const sPrev = sCols.indexOf("PREVPRICE");
       const sFace = sCols.indexOf("FACEVALUE");
+      const sCoupVal = sCols.indexOf("COUPONVALUE");
+      const sCoupPer = sCols.indexOf("COUPONPERIOD");
+      const sNextCoup = sCols.indexOf("NEXTCOUPON");
+      const sMatDate = sCols.indexOf("MATDATE");
+      const sCoupPct = sCols.indexOf("COUPONPERCENT");
 
       const mId = mCols.indexOf("SECID");
       const mLast = mCols.indexOf("LAST");
       const mCurr = mCols.indexOf("LCURRENTPRICE");
       const mMkt = mCols.indexOf("MARKETPRICE");
       const mClose = mCols.indexOf("CLOSEPRICE");
+      const mYield = mCols.indexOf("YIELD");
 
       const mdMap = {};
+      const mdYieldMap = {};
       (json.marketdata.data || []).forEach(r => {
         const id = r[mId];
         const liveP = r[mLast] || r[mCurr] || r[mMkt] || r[mClose];
         if (id && liveP !== null && liveP !== undefined && Number(liveP) > 0) {
           mdMap[id] = Number(liveP);
         }
+        if (id && mYield >= 0 && r[mYield] !== null) {
+          mdYieldMap[id] = Number(r[mYield]);
+        }
       });
 
       (json.securities.data || []).forEach(r => {
         const id = r[sId];
+        if (!id) return;
+
+        if (board !== "TQBR") {
+          const fv = (sFace >= 0 && Number(r[sFace]) > 0) ? Number(r[sFace]) : 1000;
+          const cVal = (sCoupVal >= 0 && r[sCoupVal] !== null) ? Number(r[sCoupVal]) : 0;
+          const cPer = (sCoupPer >= 0 && r[sCoupPer] !== null) ? Number(r[sCoupPer]) : 0;
+          const nextC = (sNextCoup >= 0 && r[sNextCoup]) ? String(r[sNextCoup]) : null;
+          const matD = (sMatDate >= 0 && r[sMatDate]) ? String(r[sMatDate]) : null;
+          const cPct = (sCoupPct >= 0 && r[sCoupPct] !== null) ? Number(r[sCoupPct]) : 0;
+          const yld = mdYieldMap[id] || 0;
+          if (cPer > 0 || cVal > 0 || nextC) {
+            moexBondSpecs[id] = {
+              faceValue: fv,
+              couponValue: cVal,
+              couponPeriod: cPer,
+              nextCoupon: (nextC && nextC !== "0000-00-00") ? nextC : null,
+              matDate: (matD && matD !== "0000-00-00") ? matD : null,
+              couponPercent: cPct,
+              isFloater: (cVal <= 0 && yld <= 0)
+            };
+          }
+        }
+
         const prevRaw = (sPrev >= 0 && r[sPrev] !== null && Number(r[sPrev]) > 0) ? Number(r[sPrev]) : null;
         const currRaw = mdMap[id] ?? prevRaw;
-        if (id && currRaw && currRaw > 0) {
+        if (currRaw && currRaw > 0) {
           const prevFinalRaw = prevRaw ?? currRaw;
           if (board === "TQBR") {
             map[id] = { curr: currRaw, prev: prevFinalRaw };
@@ -2947,6 +2986,7 @@
           }
         }
       });
+      localStorage.setItem("gsheets_moex_bond_specs_v1", JSON.stringify(moexBondSpecs));
       return map;
     }
 
@@ -2967,7 +3007,7 @@
           }
         }
 
-        const boards = ["TQBR", "TQOB", "TQCB"];
+        const boards = ["TQBR", "TQOB", "TQCB", "TQOY"];
         const prices = {};
 
         for (const board of boards) {
@@ -3341,6 +3381,8 @@
       localStorage.setItem(CONTRIB_KEY, JSON.stringify([]));
       localStorage.setItem(HISTORY_KEY, JSON.stringify([]));
       localStorage.removeItem(PAYOUTS_CACHE_KEY);
+      localStorage.removeItem("gsheets_moex_bond_specs_v1");
+      moexBondSpecs = {};
 
       updateIssuersDatalist();
       renderAll();
@@ -3469,9 +3511,9 @@
       let cols = [];
       let start = 0;
 
-      // MOEX bondization paginates by 20 rows by default; fetch all pages (up to 200 rows)
-      while (start < 200) {
-        const targetUrl = `https://iss.moex.com/iss/statistics/engines/stock/markets/bonds/bondization/${encodeURIComponent(ticker)}.json?iss.meta=off&iss.only=coupons,coupons.cursor&start=${start}`;
+      // Fetch full coupon schedule with limit=100 so long bonds complete in 1 request
+      while (start < 300) {
+        const targetUrl = `https://iss.moex.com/iss/statistics/engines/stock/markets/bonds/bondization/${encodeURIComponent(ticker)}.json?iss.meta=off&iss.only=coupons,coupons.cursor&limit=100&start=${start}`;
         const json = await fetchJsonWithProxy(targetUrl);
         if (!json?.coupons?.data) break;
         if (cols.length === 0) cols = json.coupons.columns || [];
@@ -3487,7 +3529,43 @@
         if (start >= total || pageSize <= 0) break;
       }
 
-      if (allRows.length === 0) return null;
+      // If bondization didn't return rows, synthesize schedule directly from live MOEX board specs (NEXTCOUPON + COUPONPERIOD + COUPONVALUE)
+      if (allRows.length === 0) {
+        let spec = moexBondSpecs[ticker];
+        if (!spec) {
+          for (const b of ["TQCB", "TQOB", "TQOY", "TQIR"]) {
+            const sJson = await fetchSingleMoexTicker("bonds", b, ticker);
+            if (sJson) {
+              extractPriceFromMoexJson(sJson, b);
+              spec = moexBondSpecs[ticker];
+              if (spec) break;
+            }
+          }
+        }
+        if (spec && spec.nextCoupon && spec.couponPeriod > 0) {
+          const generated = [];
+          const today = getTodayIso();
+          let curDate = new Date(spec.nextCoupon + "T00:00:00");
+          const endLimit = spec.matDate ? new Date(spec.matDate + "T00:00:00") : new Date(Date.now() + 400 * 86400000);
+          for (let i = 0; i < 40; i++) {
+            if (curDate > endLimit) break;
+            const iso = curDate.toISOString().slice(0, 10);
+            if (iso >= today) {
+              generated.push({
+                date: iso,
+                valueRub: spec.couponValue > 0 ? spec.couponValue : null,
+                isFloater: spec.isFloater || spec.couponValue <= 0,
+                spread: 2.0,
+                days: spec.couponPeriod,
+                face: spec.faceValue || 1000
+              });
+            }
+            curDate = new Date(curDate.getTime() + spec.couponPeriod * 86400000);
+          }
+          if (generated.length > 0) return generated;
+        }
+        return null;
+      }
 
       const idxDate = cols.indexOf("coupondate");
       const idxStart = cols.indexOf("startdate");
@@ -3589,12 +3667,12 @@
       const bondTickers = holdings.filter(h => h.category === "Облигации" && h.ticker).map(h => h.ticker);
       const newBonds = { ...(payoutsCache.bonds || {}) };
 
-      for (const t of bondTickers) {
+      await Promise.all(bondTickers.map(async t => {
         const schedule = await fetchBondCouponsMoex(t);
         if (schedule && schedule.length > 0) {
           newBonds[t] = schedule;
         }
-      }
+      }));
 
       const dohodDivs = await fetchDohodDividends();
       payoutsCache = {
@@ -3670,7 +3748,22 @@
               });
             });
           } else {
-            const fb = (h.ticker && FALLBACK_BOND_SCHEDULES[h.ticker]) || { freqMonths: 1, anchorMonth: 1, couponRub: 17.5, isFloater: false };
+            const spec = h.ticker ? moexBondSpecs[h.ticker] : null;
+            let fb = h.ticker ? FALLBACK_BOND_SCHEDULES[h.ticker] : null;
+            if (!fb && spec && spec.couponPeriod > 0) {
+              const freqM = Math.max(1, Math.round(spec.couponPeriod / 30));
+              const anchorM = spec.nextCoupon ? parseInt(spec.nextCoupon.slice(5, 7), 10) : 1;
+              fb = {
+                freqMonths: freqM,
+                anchorMonth: anchorM,
+                couponRub: spec.couponValue > 0 ? spec.couponValue : 0,
+                isFloater: spec.isFloater || spec.couponValue <= 0,
+                matDate: spec.matDate || undefined
+              };
+            }
+            if (!fb) {
+              fb = { freqMonths: 3, anchorMonth: 1, couponRub: 0, isFloater: false };
+            }
             buckets.forEach(b => {
               const m1 = b.monthIdx + 1;
               const estDate = `${b.ym}-15`;
