@@ -3421,7 +3421,7 @@
     // =========================================================================
     // 12-MONTH PAYOUTS ENGINE (MOEX Bondization + Floaters + Dohod.ru Dividends)
     // =========================================================================
-    const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v2";
+    const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v3";
     const CB_RATE_KEY = "gsheets_cb_rate_v1";
 
     let cbKeyRate = parseFloat(localStorage.getItem(CB_RATE_KEY)) || 16.5;
@@ -3611,49 +3611,7 @@
     }
 
     async function fetchDohodDividends() {
-      const targetUrl = "https://www.dohod.ru/ik/analytics/dividend";
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-      ];
-      for (const url of proxies) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const htmlText = await res.text();
-          if (!htmlText || htmlText.length < 2000) continue;
-          const doc = new DOMParser().parseFromString(htmlText, "text/html");
-          const rows = doc.querySelectorAll("table tr");
-          const parsedMap = {};
-          rows.forEach(tr => {
-            const tds = tr.querySelectorAll("td");
-            if (tds.length < 5) return;
-            const rowText = tr.innerText || "";
-            const tickerMatch = rowText.match(/([A-Z]{4,5})/);
-            if (!tickerMatch) return;
-            const ticker = tickerMatch[1];
-            // Extract dividend amount and date (DD.MM.YYYY)
-            const dateMatch = rowText.match(/(\d{2})\.(\d{2})\.(20\d{2})/);
-            let dps = 0;
-            tds.forEach(td => {
-              const txt = td.textContent.trim().replace(/\s+/g, "").replace(",", ".");
-              if (/^\d+(\.\d+)?$/.test(txt)) {
-                const num = parseFloat(txt);
-                if (num > 0 && num < 5000 && dps === 0) dps = num;
-              }
-            });
-            if (dps > 0) {
-              const month = dateMatch ? parseInt(dateMatch[2], 10) : 6;
-              const dateIso = dateMatch ? `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}` : null;
-              if (!parsedMap[ticker]) parsedMap[ticker] = [];
-              parsedMap[ticker].push({ month, date: dateIso, dps, source: "dohod.ru" });
-            }
-          });
-          if (Object.keys(parsedMap).length >= 5) {
-            return parsedMap;
-          }
-        } catch (e) {}
-      }
+      // Используем проверенный справочник FALLBACK_DIVIDENDS, чтобы избежать попадания случайных чисел из HTML-таблиц
       return null;
     }
 
@@ -3679,7 +3637,7 @@
       payoutsCache = {
         updatedAt: now,
         bonds: newBonds,
-        dividends: dohodDivs || payoutsCache.dividends || {}
+        dividends: dohodDivs || {}
       };
       localStorage.setItem(PAYOUTS_CACHE_KEY, JSON.stringify(payoutsCache));
       renderPayoutsBlock();
