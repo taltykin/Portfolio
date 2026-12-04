@@ -1633,7 +1633,7 @@
       { test: /(ЭТАЛОН|RU000A10DA74|RU000A10EST2)/i, issuer: "Группа Эталон" },
       { test: /(АПРИ|RU000A10CM06|RU000A10ERC0)/i, issuer: "АПРИ" },
       { test: /(БРУСНИК|RU000A10C8F3)/i, issuer: "Брусника" },
-      { test: /(АЭРОФЬЮ|RU000A10CZC7|RU000A10E4Y1)/i, issuer: "Аэрофьюэлз" },
+      { test: /(АЭРОФЬЮ|АЭРФЬЮ|RU000A10CZC7|RU000A10E4Y1)/i, issuer: "Аэрофьюэлз" },
       { test: /(ФАБРИКА ПО|RU000A10FX18)/i, issuer: "Фабрика ПО" },
       { test: /(СЕЛИГДАР|RU000A10D3S6)/i, issuer: "Селигдар" },
       { test: /^(SBER|SBERP|СБЕР)/i, issuer: "Сбербанк" },
@@ -1680,6 +1680,9 @@
     function ensureIssuersPopulated() {
       let changed = false;
       holdings.forEach(h => {
+        if (h.issuer && /^АЭРФЬЮ/i.test(String(h.issuer).trim())) {
+          h.issuer = "";
+        }
         const resolved = inferIssuer(h);
         if (h.issuer !== resolved) {
           h.issuer = resolved;
@@ -1734,9 +1737,14 @@
 
         if (indexByKey[key] === undefined) {
           indexByKey[key] = merged.length;
+          const cleanedItem = { ...item };
+          if (cleanedItem.issuer && /^АЭРФЬЮ/i.test(String(cleanedItem.issuer).trim())) {
+            cleanedItem.issuer = "";
+          }
           merged.push({
-            ...item,
+            ...cleanedItem,
             ticker: cleanTicker,
+            issuer: inferIssuer(cleanedItem),
             qty,
             avgPrice,
             investedExact: Number(inv.toFixed(2))
