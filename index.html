@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://iss.moex.com https://www.cbr-xml-daily.ru https://api.coingecko.com; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <title>Портфель активов</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg-page: #ffffff;
@@ -781,41 +783,6 @@
     }
 
 
-    .buy-more-box {
-      margin-top: 14px;
-      padding: 13px 14px;
-      background: var(--bg-alt);
-      border: 1px solid var(--divider-light);
-      border-radius: 12px;
-    }
-
-    .buy-more-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .buy-more-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .buy-more-badge {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--pos);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .buy-more-box .field {
-      margin-bottom: 0;
-    }
-
-
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -1289,8 +1256,8 @@
         <div class="nav-status" id="syncStatus">Локальные данные</div>
       </div>
       <div class="nav-actions">
-        <button class="link-btn" onclick="openModal()">+ Добавить позицию</button>
-        <button class="pill-btn" id="btnRefresh" onclick="refreshMarketData()">Обновить котировки</button>
+        <button type="button" class="link-btn" id="btnOpenAdd">+ Добавить позицию</button>
+        <button type="button" class="pill-btn" id="btnRefresh">Обновить котировки</button>
       </div>
     </div>
 
@@ -1341,7 +1308,7 @@
           <div class="payouts-title">Выплаты 12 мес.</div>
           <div class="payouts-sub-row">
             <div class="payouts-sub" id="payoutsSummary">Расчёт купонов и дивидендов...</div>
-            <button type="button" class="payouts-tax-link" id="btnTaxToggle" onclick="togglePayoutTax()" title="Нажмите для переключения: до НДФЛ / на руки (−13%)">До НДФЛ</button>
+            <button type="button" class="payouts-tax-link" id="btnTaxToggle" title="Нажмите для переключения: до НДФЛ / на руки (−13%)">До НДФЛ</button>
           </div>
         </div>
         <div class="payouts-chart-area">
@@ -1354,30 +1321,30 @@
     <!-- Positions Table Section -->
     <div class="positions-header">
       <div class="positions-title">Состав портфеля</div>
-      <div class="filter-pills">
-        <button class="fpill active" data-cat="all" onclick="setFilter('all', this)">Все</button>
-        <button class="fpill" data-cat="Облигации" onclick="setFilter('Облигации', this)">Облигации</button>
-        <button class="fpill" data-cat="Акции" onclick="setFilter('Акции', this)">Акции</button>
-        <button class="fpill" data-cat="Золото" onclick="setFilter('Золото', this)">Золото</button>
-        <button class="fpill" data-cat="issuers" onclick="setFilter('issuers', this)">Эмитент</button>
-        <input type="text" class="search-pill" id="searchInput" placeholder="Поиск..." oninput="renderAll()" />
+      <div class="filter-pills" id="filterPills">
+        <button type="button" class="fpill active" data-cat="all">Все</button>
+        <button type="button" class="fpill" data-cat="Облигации">Облигации</button>
+        <button type="button" class="fpill" data-cat="Акции">Акции</button>
+        <button type="button" class="fpill" data-cat="Золото">Золото</button>
+        <button type="button" class="fpill" data-cat="issuers">Эмитент</button>
+        <input type="text" class="search-pill" id="searchInput" placeholder="Поиск..." maxlength="80" autocomplete="off" />
       </div>
     </div>
 
     <div class="table-wrap">
       <table class="apple-table">
-        <thead>
+        <thead id="holdingsHead">
           <tr>
-            <th onclick="sortBy('name')">Актив</th>
-            <th onclick="sortBy('category')">Класс</th>
-            <th class="num" onclick="sortBy('qty')">Кол-во</th>
-            <th class="num" onclick="sortBy('avgPrice')">Покупка</th>
-            <th class="num" onclick="sortBy('currPrice')">Цена</th>
-            <th class="num" onclick="sortBy('invested')">Вложено</th>
-            <th class="num" onclick="sortBy('value')">Оценка</th>
-            <th class="num" onclick="sortBy('plRub')">P/L, ₽</th>
-            <th class="num" onclick="sortBy('plPct')">P/L, %</th>
-            <th class="num" onclick="sortBy('share')">Доля</th>
+            <th data-sort="name">Актив</th>
+            <th data-sort="category">Класс</th>
+            <th class="num" data-sort="qty">Кол-во</th>
+            <th class="num" data-sort="avgPrice">Покупка</th>
+            <th class="num" data-sort="currPrice">Цена</th>
+            <th class="num" data-sort="invested">Вложено</th>
+            <th class="num" data-sort="value">Оценка</th>
+            <th class="num" data-sort="plRub">P/L, ₽</th>
+            <th class="num" data-sort="plPct">P/L, %</th>
+            <th class="num" data-sort="share">Доля</th>
             <th class="num"></th>
           </tr>
         </thead>
@@ -1387,53 +1354,14 @@
     </div>
 
     <!-- Floating Popover for Month Payout Breakdown -->
-    <div class="payout-popover" id="payoutPopover" onmouseenter="keepPopoverOpen()" onmouseleave="scheduleHidePopover()"></div>
+    <div class="payout-popover" id="payoutPopover"></div>
 
     <footer style="margin-top: 36px; font-size: 12.5px; color: var(--ink-muted);">
       <span>Данные хранятся локально в вашем браузере</span>
     </footer>
   </div>
 
-  
-  <!-- Contributions / Cashflows Modal -->
-  <div class="modal-bg" id="contribModal">
-    <div class="modal-box" style="max-width: 500px;">
-      <h2>Пополнения и выводы</h2>
-      <div style="font-size: 12.5px; color: var(--ink-sec); margin-bottom: 14px;">
-        Учитывайте только внешние вводы (+) и выводы (−) личных средств. Купоны, дивиденды и маржа внутри счёта увеличивают капитал без роста линии вложений.
-      </div>
-      <div class="field-grid">
-        <div class="field">
-          <label>Дата *</label>
-          <input type="date" id="cDate" />
-        </div>
-        <div class="field">
-          <label>Сумма, ₽ (+ ввод / − вывод) *</label>
-          <input type="number" id="cAmount" step="0.01" placeholder="Например: 50000" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Брокер / Комментарий</label>
-        <input type="text" id="cNote" placeholder="Например: Сбер / Финам / Монеты" />
-      </div>
-      <div style="display:flex; justify-content:flex-end; margin-bottom: 8px;">
-        <button class="pill-btn" onclick="addContribution()">Добавить запись</button>
-      </div>
-      <div class="contrib-list" id="contribList"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; margin-top:10px;">
-        <span>Итого чистых вложений:</span>
-        <span id="contribTotalLabel">0 ₽</span>
-      </div>
-      <div class="modal-footer" style="justify-content: space-between; align-items: center;">
-        <div style="display:flex; gap:8px;">
-          <button class="link-btn" onclick="exportBackup()">Экспорт JSON</button>
-          <button class="link-btn" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
-          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-        </div>
-        <button class="pill-btn" onclick="closeContribModal()">Готово</button>
-      </div>
-    </div>
-  </div>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
 
   <!-- Add / Edit Modal (Unified: Positions + Cash Contributions/Withdrawals) -->
   <div class="modal-bg" id="editModal">
@@ -1442,8 +1370,8 @@
       <input type="hidden" id="editIndex" value="-1" />
       <div class="field-grid" id="topCatGrid">
         <div class="field" id="catFieldWrap">
-          <label>Тип / Класс актива</label>
-          <select id="fCategory" onchange="syncBoardSelect()">
+          <label for="fCategory">Тип / Класс актива</label>
+          <select id="fCategory">
             <option value="Облигации">Облигации</option>
             <option value="Акции">Акции</option>
             <option value="Золото">Золото</option>
@@ -1451,7 +1379,7 @@
           </select>
         </div>
         <div class="field" id="boardFieldWrap">
-          <label>Секция (Board)</label>
+          <label for="fBoard">Секция (Board)</label>
           <select id="fBoard">
             <option value="TQCB">TQCB (Корп. облигации)</option>
             <option value="TQOB">TQOB (ОФЗ)</option>
@@ -1465,37 +1393,37 @@
       <div id="assetFieldsWrap">
         <div class="field-grid">
           <div class="field">
-            <label>Тикер / ISIN</label>
-            <input type="text" id="fTicker" oninput="checkExistingTickerHint()" onblur="lookupMoexTickerName()" placeholder="Например: RU000A106ZU6" />
+            <label for="fTicker">Тикер / ISIN</label>
+            <input type="text" id="fTicker" maxlength="24" placeholder="Например: RU000A106ZU6" autocomplete="off" />
           </div>
           <div class="field">
-            <label>Наименование *</label>
-            <input type="text" id="fName" />
+            <label for="fName">Наименование *</label>
+            <input type="text" id="fName" maxlength="100" autocomplete="off" />
           </div>
         </div>
         <div class="field">
-          <label>Эмитент (для группировки активов)</label>
-          <input type="text" id="fIssuer" list="issuersDatalist" placeholder="Автоопределение по бумаге или введите вручную" />
+          <label for="fIssuer">Эмитент (для группировки активов)</label>
+          <input type="text" id="fIssuer" list="issuersDatalist" maxlength="100" placeholder="Автоопределение по бумаге или введите вручную" autocomplete="off" />
           <datalist id="issuersDatalist"></datalist>
         </div>
         <div id="existingTickerBanner" style="display:none; margin-bottom: 12px; padding: 9px 12px; border-radius: 10px; background: #eef6ff; border: 1px solid #cce3fd; font-size: 12px; color: #1d1d1f; line-height: 1.4;"></div>
         <div class="field-grid">
           <div class="field">
-            <label id="lblQty">Количество (шт.) *</label>
-            <input type="number" id="fQty" step="any" oninput="updateAvgPreview()" />
+            <label id="lblQty" for="fQty">Количество (шт.) *</label>
+            <input type="number" id="fQty" step="any" min="0" />
           </div>
           <div class="field">
-            <label id="lblAvgPrice">Цена покупки (₽ за 1 шт.) *</label>
-            <input type="number" id="fAvgPrice" step="0.0001" oninput="updateAvgPreview()" />
+            <label id="lblAvgPrice" for="fAvgPrice">Цена покупки (₽ за 1 шт.) *</label>
+            <input type="number" id="fAvgPrice" step="0.0001" min="0" />
           </div>
         </div>
         <div class="field" id="totalSpendCreateWrap" style="display:none;">
-          <label>Или общая затраченная сумма сделки (₽) — авторасчёт цены за 1 шт.</label>
-          <input type="number" id="fTotalSpendCreate" step="0.01" placeholder="Необязательно: если заполнить, цена 1 шт. посчитается сама" oninput="syncPriceFromTotalSpend()" />
+          <label for="fTotalSpendCreate">Или общая затраченная сумма сделки (₽) — авторасчёт цены за 1 шт.</label>
+          <input type="number" id="fTotalSpendCreate" step="0.01" min="0" placeholder="Необязательно: если заполнить, цена 1 шт. посчитается сама" />
         </div>
         <div class="field">
-          <label>Текущая цена / цена продажи (₽ за 1 шт.)</label>
-          <input type="number" id="fCurrPrice" step="0.01" placeholder="Если пусто — равна цене покупки" />
+          <label for="fCurrPrice">Текущая цена / цена продажи (₽ за 1 шт.)</label>
+          <input type="number" id="fCurrPrice" step="0.01" min="0" placeholder="Если пусто — равна цене покупки" />
         </div>
 
         <!-- Докупка к существующей позиции (при редактировании) -->
@@ -1506,12 +1434,12 @@
           </div>
           <div class="field-grid">
             <div class="field">
-              <label>Докуплено (шт.)</label>
-              <input type="number" id="fAddQty" step="any" min="0" placeholder="Напр. 2" oninput="updateAvgPreview()" />
+              <label for="fAddQty">Докуплено (шт.)</label>
+              <input type="number" id="fAddQty" step="any" min="0" placeholder="Напр. 2" />
             </div>
             <div class="field">
-              <label>Затраченная сумма (₽)</label>
-              <input type="number" id="fAddTotalCost" step="0.01" min="0" placeholder="Напр. 1808.40" oninput="updateAvgPreview()" />
+              <label for="fAddTotalCost">Затраченная сумма (₽)</label>
+              <input type="number" id="fAddTotalCost" step="0.01" min="0" placeholder="Напр. 1808.40" />
             </div>
           </div>
         </div>
@@ -1525,20 +1453,20 @@
         </div>
         <div class="field-grid">
           <div class="field">
-            <label>Дата *</label>
+            <label for="mContribDate">Дата *</label>
             <input type="date" id="mContribDate" />
           </div>
           <div class="field">
-            <label>Сумма, ₽ (+ ввод / − вывод) *</label>
+            <label for="mContribAmount">Сумма, ₽ (+ ввод / − вывод) *</label>
             <input type="number" id="mContribAmount" step="0.01" placeholder="Например: 50000" />
           </div>
         </div>
         <div class="field">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-            <label style="margin-bottom:0;">Брокер / Комментарий</label>
-            <button type="button" id="btnCancelContribEdit" class="mini-link" style="display:none; padding:0; font-size:11.5px;" onclick="cancelEditContributionInModal()">Отменить правку</button>
+            <label for="mContribNote" style="margin-bottom:0;">Брокер / Комментарий</label>
+            <button type="button" id="btnCancelContribEdit" class="mini-link" style="display:none; padding:0; font-size:11.5px;">Отменить правку</button>
           </div>
-          <input type="text" id="mContribNote" placeholder="Например: Сбер / Финам / Монеты" />
+          <input type="text" id="mContribNote" maxlength="100" placeholder="Например: Сбер / Финам / Монеты" autocomplete="off" />
         </div>
         <div class="broker-chips" id="modalBrokerChips"></div>
         <div class="contrib-list" id="modalContribList" style="max-height: 195px;"></div>
@@ -1550,21 +1478,161 @@
 
       <div class="modal-footer" style="justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); flex-wrap: wrap;">
-          <button type="button" class="mini-link" style="font-size: 12.5px; padding: 0;" onclick="exportBackup()">сохранить данные</button>
+          <button type="button" class="mini-link" id="btnExportJson" style="font-size: 12.5px; padding: 0;">сохранить данные</button>
           <span>·</span>
-          <button type="button" class="mini-link" style="font-size: 12.5px; padding: 0;" onclick="document.getElementById('importFile').click()">загрузить</button>
+          <button type="button" class="mini-link" id="btnImportJson" style="font-size: 12.5px; padding: 0;">загрузить</button>
           <span>·</span>
-          <button type="button" class="mini-del" style="font-size: 12.5px; padding: 0; font-weight: 500;" onclick="clearAllPortfolioData()" title="Полностью очистить весь портфель и историю">Удалить</button>
+          <button type="button" class="mini-del" id="btnClearAll" style="font-size: 12.5px; padding: 0; font-weight: 500;" title="Полностью очистить весь портфель и историю">Удалить</button>
         </div>
         <div style="display: flex; gap: 10px;">
-          <button class="link-btn" onclick="closeModal()">Отмена</button>
-          <button class="pill-btn" onclick="savePosition()">Сохранить</button>
+          <button type="button" class="link-btn" id="btnCloseModal">Отмена</button>
+          <button type="button" class="pill-btn" id="btnSavePosition">Сохранить</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    "use strict";
+
+    // =========================================================================
+    // SECURITY & VALIDATION UTILITIES (XSS, Prototype Pollution, Schema Guard)
+    // =========================================================================
+    const ALLOWED_CATEGORIES = new Set(["Облигации", "Акции", "Золото"]);
+    const ALLOWED_BOARDS = new Set(["TQCB", "TQOB", "TQBR", "TQOY", "TQIR", "GOLD"]);
+    const MAX_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB
+    const MAX_HOLDINGS_COUNT = 500;
+    const MAX_CONTRIB_COUNT = 2000;
+    const MAX_SNAPSHOTS_COUNT = 5000;
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return "";
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/`/g, "&#96;");
+    }
+
+    function safeJsonParse(raw, fallback) {
+      if (typeof raw !== "string" || !raw.trim()) return fallback;
+      try {
+        return JSON.parse(raw, (key, value) => {
+          if (key === "__proto__" || key === "prototype" || key === "constructor") {
+            return undefined;
+          }
+          return value;
+        });
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function cleanStr(val, maxLen = 100) {
+      if (typeof val !== "string") return "";
+      return val.replace(/[ -]/g, "").trim().slice(0, maxLen);
+    }
+
+    function cleanPositiveNum(val, fallback = 0, max = 1e13) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0 || n > max) return fallback;
+      return n;
+    }
+
+    function cleanSignedNum(val, fallback = 0, max = 1e13) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || Math.abs(n) > max) return fallback;
+      return n;
+    }
+
+    function isValidIsoDate(str) {
+      return typeof str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(str);
+    }
+
+    function sanitizeHolding(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const category = ALLOWED_CATEGORIES.has(raw.category) ? raw.category : "Облигации";
+      const defaultBoard = category === "Акции" ? "TQBR" : (category === "Золото" ? "GOLD" : "TQCB");
+      const board = ALLOWED_BOARDS.has(raw.board) ? raw.board : defaultBoard;
+      const ticker = cleanStr(raw.ticker, 24).toUpperCase().replace(/[^A-Z0-9._-]/g, "");
+      const rawName = cleanStr(raw.name, 100);
+      const name = formatReadableSecurityName(ticker, rawName);
+      if (!ticker && !name) return null;
+
+      const qty = cleanPositiveNum(raw.qty, 0);
+      const avgPrice = cleanPositiveNum(raw.avgPrice, 0);
+      if (qty <= 0 || avgPrice <= 0) return null;
+
+      const currRaw = cleanPositiveNum(raw.currPrice, avgPrice);
+      const currPrice = currRaw > 0 ? currRaw : avgPrice;
+      const prevRaw = cleanPositiveNum(raw.prevPrice, 0);
+      const invRaw = cleanPositiveNum(raw.investedExact, -1);
+      const investedExact = invRaw >= 0 ? Number(invRaw.toFixed(2)) : Number((qty * avgPrice).toFixed(2));
+
+      let issuer = cleanStr(raw.issuer, 100);
+      if (/^АЭРФЬЮ/i.test(issuer)) issuer = "";
+
+      const item = {
+        ticker,
+        name: name || ticker,
+        issuer: issuer || inferIssuer({ ticker, name: name || ticker, category }),
+        category,
+        board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
+        qty,
+        avgPrice,
+        investedExact,
+        currPrice
+      };
+
+      if (prevRaw > 0) item.prevPrice = prevRaw;
+      if (category === "Облигации") {
+        const fv = cleanPositiveNum(raw.faceValue, 1000);
+        item.faceValue = fv > 0 ? fv : 1000;
+      }
+      if (category === "Золото" && raw.pureGrams !== undefined) {
+        const pg = cleanPositiveNum(raw.pureGrams, 0, 10000);
+        if (pg > 0) {
+          item.pureGrams = pg;
+          const prem = cleanPositiveNum(raw.premium, 1.0, 10);
+          item.premium = prem > 0 ? prem : 1.0;
+        }
+      }
+      return item;
+    }
+
+    function sanitizeContribution(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      if (!isValidIsoDate(raw.date)) return null;
+      const amount = cleanSignedNum(raw.amount, 0);
+      if (amount === 0) return null;
+      const idNum = Number(raw.id);
+      return {
+        id: Number.isFinite(idNum) && idNum > 0 ? idNum : Date.now() + Math.floor(Math.random() * 10000),
+        date: raw.date,
+        amount: Number(amount.toFixed(2)),
+        note: cleanStr(raw.note, 100) || (amount > 0 ? "Пополнение счёта" : "Вывод средств")
+      };
+    }
+
+    function sanitizeSnapshot(raw) {
+      if (!raw || typeof raw !== "object" || !isValidIsoDate(raw.date)) return null;
+      const value = cleanPositiveNum(raw.value, -1);
+      if (value < 0) return null;
+      const costBasis = cleanPositiveNum(raw.costBasis, value);
+      const contrib = cleanSignedNum(raw.contrib, 0);
+      return {
+        date: raw.date,
+        value: Number(value.toFixed(2)),
+        costBasis: Number(costBasis.toFixed(2)),
+        contrib: Number(contrib.toFixed(2))
+      };
+    }
+
+    // =========================================================================
+    // DEFAULT DATA & STATE
+    // =========================================================================
     const DEFAULT_HOLDINGS = [
       { ticker: "SU26247RMFS5", name: "ОФЗ 26247", category: "Облигации", board: "TQOB", qty: 400, avgPrice: 885.35, investedExact: 354141.00, currPrice: 805.20, faceValue: 1000 },
       { ticker: "SU26248RMFS3", name: "ОФЗ 26248", category: "Облигации", board: "TQOB", qty: 400, avgPrice: 884.50, investedExact: 353798.00, currPrice: 803.50, faceValue: 1000 },
@@ -1610,23 +1678,9 @@
     const CONTRIB_KEY = "gsheets_contributions_v1";
     const HISTORY_KEY = "gsheets_history_v1";
     const EMPTY_STATE_KEY = "gsheets_empty_state_v1";
-
-    const isExplicitlyEmpty = localStorage.getItem(EMPTY_STATE_KEY) === "1";
-    const storedHoldings = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    const storedContributions = JSON.parse(localStorage.getItem(CONTRIB_KEY));
-
-    let holdings = isExplicitlyEmpty ? (storedHoldings || []) : (storedHoldings || structuredClone(DEFAULT_HOLDINGS));
-    let contributions = isExplicitlyEmpty ? (storedContributions || []) : (storedContributions || structuredClone(DEFAULT_CONTRIBUTIONS));
-    let historySnapshots = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-
-    let activeFilter = "all";
-    let plPeriod = "today";
-    let expandedIssuers = {};
-
-    function toggleIssuerRow(issuerKey) {
-      expandedIssuers[issuerKey] = !expandedIssuers[issuerKey];
-      renderAll();
-    }
+    const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v3";
+    const MOEX_SPECS_KEY = "gsheets_moex_bond_specs_v1";
+    const CB_RATE_KEY = "gsheets_cb_rate_v1";
 
     const ISSUER_RULES = [
       { test: /^(SU26|SU29|SU25|ОФЗ)/i, issuer: "Минфин России (ОФЗ)" },
@@ -1656,6 +1710,22 @@
       { test: /(НИКОЛАЯ|ГПЗ|XAUUSD)/i, issuer: "Физическое золото" }
     ];
 
+    function formatReadableSecurityName(ticker, rawName) {
+      const t = (ticker || "").trim().toUpperCase();
+      const n = (rawName || "").trim();
+      const ofzMatch = t.match(/^SU(\d{5})RMFS\d$/);
+      if (ofzMatch && (!n || n.toUpperCase() === t || /^ОФЗ-ПД\s+\d+/i.test(n))) {
+        return `ОФЗ ${ofzMatch[1]}`;
+      }
+      if (!n || n.toUpperCase() === t) {
+        return t;
+      }
+      return n
+        .replace(/^["«]|["»]$/g, "")
+        .replace(/\s+обл\.\s*/gi, " ")
+        .trim();
+    }
+
     function inferIssuer(item) {
       if (item && item.issuer && String(item.issuer).trim().length > 0) {
         return String(item.issuer).trim();
@@ -1677,9 +1747,141 @@
       return cleaned || t || "Прочие";
     }
 
+    const isExplicitlyEmpty = localStorage.getItem(EMPTY_STATE_KEY) === "1";
+    const storedHoldings = safeJsonParse(localStorage.getItem(STORAGE_KEY), null);
+    const storedContributions = safeJsonParse(localStorage.getItem(CONTRIB_KEY), null);
+    const storedSnapshots = safeJsonParse(localStorage.getItem(HISTORY_KEY), []);
+
+    let holdings = isExplicitlyEmpty
+      ? (Array.isArray(storedHoldings) ? storedHoldings.map(sanitizeHolding).filter(Boolean) : [])
+      : (Array.isArray(storedHoldings) ? storedHoldings.map(sanitizeHolding).filter(Boolean) : structuredClone(DEFAULT_HOLDINGS));
+
+    let contributions = isExplicitlyEmpty
+      ? (Array.isArray(storedContributions) ? storedContributions.map(sanitizeContribution).filter(Boolean) : [])
+      : (Array.isArray(storedContributions) ? storedContributions.map(sanitizeContribution).filter(Boolean) : structuredClone(DEFAULT_CONTRIBUTIONS));
+
+    let historySnapshots = Array.isArray(storedSnapshots)
+      ? storedSnapshots.map(sanitizeSnapshot).filter(Boolean)
+      : [];
+
+    let moexBondSpecs = safeJsonParse(localStorage.getItem(MOEX_SPECS_KEY), {});
+    if (!moexBondSpecs || typeof moexBondSpecs !== "object" || Array.isArray(moexBondSpecs)) {
+      moexBondSpecs = {};
+    }
+
+    let payoutsCache = safeJsonParse(localStorage.getItem(PAYOUTS_CACHE_KEY), { updatedAt: 0, bonds: {}, dividends: {} });
+    if (!payoutsCache || typeof payoutsCache !== "object") {
+      payoutsCache = { updatedAt: 0, bonds: {}, dividends: {} };
+    }
+
+    let cbKeyRate = parseFloat(localStorage.getItem(CB_RATE_KEY)) || 16.5;
+    let activeFilter = "all";
+    let plPeriod = "today";
+    let expandedIssuers = {};
+    let activeBrokerFilter = "Все";
+    let sortCol = "value";
+    let sortAsc = false;
+    let pieChart = null;
+    let growthChart = null;
+    let applyNdfl = false;
+    let monthlyBuckets = [];
+    let hidePopoverTimer = null;
+    let lastRenderedTotalVal = 0;
+
+    let rates = {
+      usdRub: 82.66,
+      prevUsdRub: 82.66,
+      xauUsd: 3997.80,
+      prevXauUsd: 3997.80,
+      goldGramRubDirect: 0,
+      prevGoldGramRubDirect: 0
+    };
+
+    const fmtMoneyInt = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+    function fmtMoney(v) {
+      const safe = Number.isFinite(v) ? v : 0;
+      return fmtMoneyInt.format(safe) + " ₽";
+    }
+
+    function fmtDecimal(v, d = 2) {
+      const safe = Number.isFinite(v) ? v : 0;
+      return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }).format(safe);
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate || isoDate.length < 10) return String(isoDate || "");
+      const [y, m, d] = isoDate.split("-");
+      return `${d}.${m}.${y.slice(2)}`;
+    }
+
+    function getTodayIso() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+        localStorage.setItem(CONTRIB_KEY, JSON.stringify(contributions));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historySnapshots));
+      } catch (e) {
+        const status = document.getElementById("syncStatus");
+        if (status) status.textContent = "Ошибка сохранения в localStorage";
+      }
+    }
+
+    function deduplicateHoldings(list) {
+      if (!Array.isArray(list)) return [];
+      const merged = [];
+      const indexByKey = Object.create(null);
+
+      list.forEach(rawItem => {
+        const item = sanitizeHolding(rawItem);
+        if (!item) return;
+
+        const key = item.ticker
+          ? `T:${item.ticker}`
+          : `N:${item.category}:${item.name.toLowerCase()}`;
+
+        if (indexByKey[key] === undefined) {
+          indexByKey[key] = merged.length;
+          merged.push(item);
+        } else {
+          const existing = merged[indexByKey[key]];
+          const totalQty = existing.qty + item.qty;
+          const totalInv = Number((existing.investedExact + item.investedExact).toFixed(2));
+          const newAvg = totalQty > 0 ? Number((totalInv / totalQty).toFixed(4)) : existing.avgPrice;
+
+          merged[indexByKey[key]] = {
+            ...existing,
+            qty: totalQty,
+            avgPrice: newAvg,
+            investedExact: totalInv,
+            currPrice: item.currPrice > 0 ? item.currPrice : existing.currPrice
+          };
+        }
+      });
+
+      return merged;
+    }
+
     function ensureIssuersPopulated() {
       let changed = false;
       holdings.forEach(h => {
+        if (h.ticker) {
+          const prettyName = formatReadableSecurityName(h.ticker, h.name);
+          if (prettyName && h.name !== prettyName) {
+            h.name = prettyName;
+            changed = true;
+          }
+          if (/^SU\d{5}RMFS\d$/i.test(h.ticker) && h.board !== "TQOB") {
+            h.board = "TQOB";
+            changed = true;
+          }
+        }
         if (h.issuer && /^АЭРФЬЮ/i.test(String(h.issuer).trim())) {
           h.issuer = "";
         }
@@ -1697,96 +1899,11 @@
       const dl = document.getElementById("issuersDatalist");
       if (!dl) return;
       const uniqueIssuers = Array.from(new Set(holdings.map(h => inferIssuer(h)))).sort((a, b) => a.localeCompare(b));
-      dl.innerHTML = uniqueIssuers.map(iss => `<option value="${iss.replace(/"/g, '&quot;')}"></option>`).join("");
-    }
-
-    function togglePlPeriod() {
-      plPeriod = plPeriod === "all" ? "today" : "all";
-      renderAll();
-    }
-
-    let sortCol = "value";
-    let sortAsc = false;
-    let pieChart = null;
-    let growthChart = null;
-    let rates = { usdRub: 82.66, prevUsdRub: 82.66, xauUsd: 3997.80, prevXauUsd: 3997.80 };
-
-    function fmtMoney(v) {
-      return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(v) + " ₽";
-    }
-
-    function fmtDecimal(v, d = 2) {
-      return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
-    }
-
-    function deduplicateHoldings(list) {
-      if (!Array.isArray(list)) return [];
-      const merged = [];
-      const indexByKey = {};
-
-      list.forEach(item => {
-        if (!item) return;
-        const cleanTicker = (item.ticker || "").trim().toUpperCase();
-        const key = cleanTicker ? `T:${cleanTicker}` : `N:${(item.category || "").trim()}:${(item.name || "").trim().toLowerCase()}`;
-
-        const qty = Number(item.qty) || 0;
-        const avgPrice = Number(item.avgPrice) || 0;
-        const inv = (item.investedExact !== undefined && !isNaN(Number(item.investedExact)))
-          ? Number(item.investedExact)
-          : (qty * avgPrice);
-
-        if (indexByKey[key] === undefined) {
-          indexByKey[key] = merged.length;
-          const cleanedItem = { ...item };
-          if (cleanedItem.issuer && /^АЭРФЬЮ/i.test(String(cleanedItem.issuer).trim())) {
-            cleanedItem.issuer = "";
-          }
-          merged.push({
-            ...cleanedItem,
-            ticker: cleanTicker,
-            issuer: inferIssuer(cleanedItem),
-            qty,
-            avgPrice,
-            investedExact: Number(inv.toFixed(2))
-          });
-        } else {
-          const existing = merged[indexByKey[key]];
-          const oldInv = (existing.investedExact !== undefined)
-            ? Number(existing.investedExact)
-            : (existing.qty * existing.avgPrice);
-          const totalQty = existing.qty + qty;
-          const totalInv = Number((oldInv + inv).toFixed(2));
-          const newAvg = totalQty > 0 ? Number((totalInv / totalQty).toFixed(4)) : existing.avgPrice;
-
-          merged[indexByKey[key]] = {
-            ...existing,
-            qty: totalQty,
-            avgPrice: newAvg,
-            investedExact: totalInv,
-            currPrice: (item.currPrice && item.currPrice > 0) ? item.currPrice : existing.currPrice
-          };
-        }
-      });
-
-      return merged;
-    }
-
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
-      localStorage.setItem(CONTRIB_KEY, JSON.stringify(contributions));
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(historySnapshots));
+      dl.innerHTML = uniqueIssuers.map(iss => `<option value="${escapeHtml(iss)}"></option>`).join("");
     }
 
     function getNetContributionsTotal() {
       return contributions.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-    }
-
-    function getTodayIso() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
     }
 
     function recordDailySnapshot(totalValue, totalCostBasis) {
@@ -1798,20 +1915,32 @@
       const valRounded = Number(totalValue.toFixed(2));
       const costRounded = Number(totalCostBasis.toFixed(2));
       const existingIdx = historySnapshots.findIndex(s => s.date === today);
+
       if (existingIdx >= 0) {
-        historySnapshots[existingIdx].value = valRounded;
-        historySnapshots[existingIdx].costBasis = costRounded;
-        historySnapshots[existingIdx].contrib = netContrib;
+        const cur = historySnapshots[existingIdx];
+        if (cur.value === valRounded && cur.costBasis === costRounded && cur.contrib === netContrib) {
+          return;
+        }
+        cur.value = valRounded;
+        cur.costBasis = costRounded;
+        cur.contrib = netContrib;
       } else {
         historySnapshots.push({ date: today, value: valRounded, costBasis: costRounded, contrib: netContrib });
+        historySnapshots.sort((a, b) => a.date.localeCompare(b.date));
       }
-      historySnapshots.sort((a, b) => a.date.localeCompare(b.date));
       persist();
     }
 
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
     function renderAll() {
-      const gramRub = rates.goldGramRubDirect || ((rates.xauUsd / 31.1034768) * rates.usdRub);
-      const prevGramRub = rates.prevGoldGramRubDirect || ((rates.xauUsd / 31.1034768) * (rates.prevUsdRub || rates.usdRub));
+      const gramRub = rates.goldGramRubDirect > 0
+        ? rates.goldGramRubDirect
+        : ((rates.xauUsd / 31.1034768) * rates.usdRub);
+      const prevGramRub = rates.prevGoldGramRubDirect > 0
+        ? rates.prevGoldGramRubDirect
+        : ((rates.xauUsd / 31.1034768) * (rates.prevUsdRub || rates.usdRub));
 
       let totalValue = 0;
       let totalInvested = 0;
@@ -1824,14 +1953,19 @@
       };
 
       holdings.forEach(item => {
+        let currP = item.currPrice;
+        let prevP = (item.prevPrice !== undefined && item.prevPrice > 0) ? item.prevPrice : currP;
+
         if (item.category === "Золото" && item.pureGrams) {
-          item.currPrice = Math.round(gramRub * item.pureGrams * (item.premium || 1.00));
-          item.prevPrice = Math.round(prevGramRub * item.pureGrams * (item.premium || 1.00));
+          currP = Math.round(gramRub * item.pureGrams * (item.premium || 1.00));
+          prevP = Math.round(prevGramRub * item.pureGrams * (item.premium || 1.00));
+          item.currPrice = currP;
+          item.prevPrice = prevP;
         }
-        const effectivePrevPrice = (item.prevPrice !== undefined && item.prevPrice > 0) ? item.prevPrice : item.currPrice;
-        const inv = (item.investedExact !== undefined) ? item.investedExact : (item.qty * item.avgPrice);
-        const prevVal = item.qty * effectivePrevPrice;
-        const val = item.qty * item.currPrice;
+
+        const inv = item.investedExact !== undefined ? item.investedExact : (item.qty * item.avgPrice);
+        const prevVal = item.qty * prevP;
+        const val = item.qty * currP;
 
         totalInvested += inv;
         totalPrevValue += prevVal;
@@ -1846,6 +1980,7 @@
         classes[item.category].value += val;
       });
 
+      lastRenderedTotalVal = totalValue;
       const netContrib = getNetContributionsTotal();
       recordDailySnapshot(totalValue, totalInvested);
 
@@ -1861,26 +1996,25 @@
 
       const baseLabel = isToday
         ? `Вчера ${fmtMoney(totalPrevValue)}`
-        : `Вложено <button type="button" class="hero-contrib-link" onclick="openCashflowModal()" title="Открыть историю пополнений и выводов">${fmtMoney(netContrib)}</button>`;
+        : `Вложено <button type="button" class="hero-contrib-link" data-action="open-cashflow" title="Открыть историю пополнений и выводов">${fmtMoney(netContrib)}</button>`;
 
       document.getElementById("heroSubLine").innerHTML =
-        `${baseLabel} · Результат <span class="${plClass}" style="font-weight:600;">${plSign}${fmtMoney(totalPl)} (${plSign}${fmtDecimal(totalPlPct, 2)}%)</span> <span style="margin-left:4px;">за <button type="button" class="${plClass}" onclick="togglePlPeriod()" title="Нажмите для переключения: все время / сегодня" style="font-family:inherit;font-size:15px;font-weight:500;background:none;border:none;border-bottom:1px dashed currentColor;padding:0 0 1px;cursor:pointer;">${periodWord}</button></span>`;
+        `${baseLabel} · Результат <span class="${plClass}" style="font-weight:600;">${plSign}${fmtMoney(totalPl)} (${plSign}${fmtDecimal(totalPlPct, 2)}%)</span> <span style="margin-left:4px;">за <button type="button" class="${plClass}" data-action="toggle-period" title="Нажмите для переключения: все время / сегодня" style="font-family:inherit;font-size:15px;font-weight:500;background:none;border:none;border-bottom:1px dashed currentColor;padding:0 0 1px;cursor:pointer;">${periodWord}</button></span>`;
 
-      renderAppleCompareColumns(classes, totalValue);
+      renderAppleCompareColumns(classes);
       renderPie(classes, totalValue);
-      renderGrowthChart(totalValue, totalInvested, netContrib);
+      renderGrowthChart(totalInvested);
       renderTable(totalValue);
       renderPayoutsBlock();
     }
 
-    function renderAppleCompareColumns(classes, totalValue) {
+    function renderAppleCompareColumns(classes) {
       const grid = document.getElementById("compareGrid");
       const names = Object.keys(classes);
       const isToday = plPeriod === "today";
 
       grid.innerHTML = names.map(name => {
         const st = classes[name];
-        const share = totalValue > 0 ? (st.value / totalValue) * 100 : 0;
         const baseVal = isToday ? st.prevValue : st.invested;
         const pl = st.value - baseVal;
         const plPct = baseVal > 0 ? (pl / baseVal) * 100 : 0;
@@ -1889,12 +2023,11 @@
 
         return `
           <div class="compare-col">
-            <div class="col-name">${name}</div>
+            <div class="col-name">${escapeHtml(name)}</div>
             <div class="col-tagline">${fmtMoney(st.value)}</div>
             <div class="col-desc">
               ${isToday ? `Вчера ${fmtMoney(st.prevValue)}` : `Вложено ${fmtMoney(st.invested)}`}
             </div>
-
             <div style="margin-top: 22px;">
               <div class="spec-big ${plCls}">${plSign}${fmtMoney(pl)}</div>
               <div class="spec-caption ${plCls}">${plSign}${fmtDecimal(plPct, 2)}% ${isToday ? "за сегодня" : "к вложениям"}</div>
@@ -1932,7 +2065,8 @@
           name,
           value: classes[name].value,
           color: classes[name].color,
-          onClick: `selectPieClass('${name}')`
+          actionType: "class",
+          actionVal: name
         }));
       } else {
         const classLabel = activeFilter === "Золото" ? "Структура золота" : `Структура: ${activeFilter.toLowerCase()}`;
@@ -1961,7 +2095,8 @@
             name: item.name,
             value: item.value,
             color: colors[idx],
-            onClick: `togglePieAssetSearch('${item.name.replace(/'/g, "\\'")}')`
+            actionType: "asset",
+            actionVal: item.name
           }));
         } else {
           const topItems = classItems.slice(0, maxLegendRows - 1);
@@ -1970,13 +2105,15 @@
             name: item.name,
             value: item.value,
             color: colors[idx],
-            onClick: `togglePieAssetSearch('${item.name.replace(/'/g, "\\'")}')`
+            actionType: "asset",
+            actionVal: item.name
           }));
           legendItems.push({
             name: `Прочие (${classItems.length - (maxLegendRows - 1)})`,
             value: restSum,
             color: "#d2d2d7",
-            onClick: `togglePieAssetSearch('')`
+            actionType: "asset",
+            actionVal: ""
           });
         }
       }
@@ -1985,26 +2122,22 @@
       legend.innerHTML = legendItems.map(item => {
         const share = baseTotal > 0 ? (item.value / baseTotal) * 100 : 0;
         return `
-          <div class="pie-leg-row" onclick="${item.onClick}">
+          <div class="pie-leg-row" data-pie-type="${escapeHtml(item.actionType)}" data-pie-val="${escapeHtml(item.actionVal)}">
             <span class="pie-swatch" style="background:${item.color};"></span>
             <div>
-              <div class="pie-leg-title">${item.name} · ${fmtDecimal(share, 1)}%</div>
+              <div class="pie-leg-title">${escapeHtml(item.name)} · ${fmtDecimal(share, 1)}%</div>
               <div class="pie-leg-sub">${fmtMoney(item.value)}</div>
             </div>
           </div>
         `;
       }).join("");
 
+      if (typeof Chart === "undefined") return;
       const ctx = document.getElementById("pieChart").getContext("2d");
       if (pieChart) {
         pieChart.data.labels = labels;
         pieChart.data.datasets[0].data = values;
         pieChart.data.datasets[0].backgroundColor = colors;
-        pieChart.options.plugins.tooltip.callbacks.label = c => {
-          const val = c.raw || 0;
-          const pct = baseTotal > 0 ? ((val / baseTotal) * 100).toFixed(1) : "0.0";
-          return ` ${c.label}: ${fmtMoney(val)} (${pct}%)`;
-        };
         pieChart.update();
         return;
       }
@@ -2065,7 +2198,7 @@
                 el.innerHTML = `
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>
-                    <strong style="font-weight:600;color:#1d1d1f;">${dp.label}</strong>
+                    <strong style="font-weight:600;color:#1d1d1f;">${escapeHtml(dp.label)}</strong>
                     <span style="color:#6e6e73;">·</span>
                     <span style="font-weight:600;color:#1d1d1f;font-variant-numeric:tabular-nums;">${fmtMoney(val)}</span>
                     <span style="color:#6e6e73;font-variant-numeric:tabular-nums;">(${pct}%)</span>
@@ -2090,11 +2223,11 @@
 
     function renderTable(totalPortfolioVal) {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-
       const isToday = plPeriod === "today";
+
       let rows = holdings.map((item, idx) => {
         const issuerName = inferIssuer(item);
-        const invested = (item.investedExact !== undefined) ? item.investedExact : (item.qty * item.avgPrice);
+        const invested = item.investedExact !== undefined ? item.investedExact : (item.qty * item.avgPrice);
         const effectivePrev = (item.prevPrice !== undefined && item.prevPrice > 0) ? item.prevPrice : item.currPrice;
         const prevValue = item.qty * effectivePrev;
         const value = item.qty * item.currPrice;
@@ -2120,7 +2253,7 @@
       const tbody = document.getElementById("holdingsBody");
 
       if (activeFilter === "issuers") {
-        const groupsMap = {};
+        const groupsMap = Object.create(null);
         rows.forEach(r => {
           const key = r.issuerName;
           if (!groupsMap[key]) {
@@ -2172,19 +2305,18 @@
           }).join("");
           const plCls = g.plRub >= 0 ? "pos" : "neg";
           const shareCls = g.share >= 12.0 ? "share-warn" : "";
-          const safeName = g.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
           const childrenSorted = [...g.items].sort((a, b) => b.value - a.value);
 
           const parentRow = `
-            <tr class="issuer-parent-row" onclick="toggleIssuerRow('${safeName}')">
+            <tr class="issuer-parent-row" data-issuer-toggle="${escapeHtml(g.name)}">
               <td>
                 <span class="asset-name">
-                  <span class="issuer-chevron ${isOpen ? "open" : ""}">▶</span>${g.name}
+                  <span class="issuer-chevron ${isOpen ? "open" : ""}">▶</span>${escapeHtml(g.name)}
                   <span class="issuer-count-pill">${g.items.length}</span>
                 </span>
               </td>
               <td>
-                <span class="class-dot-label">${dotsHtml}${g.category}</span>
+                <span class="class-dot-label">${dotsHtml}${escapeHtml(g.category)}</span>
               </td>
               <td class="num">${g.items.length === 1 ? fmtDecimal(g.qty, 0) : "—"}</td>
               <td class="num">${g.items.length === 1 ? fmtDecimal(g.avgPrice, 2) + " ₽" : "—"}</td>
@@ -2206,12 +2338,12 @@
             return `
               <tr class="issuer-child-row">
                 <td>
-                  <span class="asset-name" style="font-size:13px; font-weight:500;">${r.name}</span>
-                  ${r.ticker ? `<span class="asset-sub">${r.ticker}</span>` : ""}
+                  <span class="asset-name" style="font-size:13px; font-weight:500;">${escapeHtml(r.name)}</span>
+                  ${r.ticker ? `<span class="asset-sub">${escapeHtml(r.ticker)}</span>` : ""}
                 </td>
                 <td>
                   <span class="class-dot-label">
-                    <span class="c-dot" style="background:${dotColor};"></span>${r.category}
+                    <span class="c-dot" style="background:${dotColor};"></span>${escapeHtml(r.category)}
                   </span>
                 </td>
                 <td class="num">${fmtDecimal(r.qty, 0)}</td>
@@ -2224,8 +2356,8 @@
                 <td class="num">${fmtDecimal(r.share, 1)}%</td>
                 <td class="num">
                   <div class="row-btns">
-                    <button class="mini-link" onclick="event.stopPropagation(); openModal(${r.idx})">Изм.</button>
-                    <button class="mini-del" onclick="event.stopPropagation(); removeRow(${r.idx})" title="Удалить">✕</button>
+                    <button type="button" class="mini-link" data-edit-idx="${r.idx}">Изм.</button>
+                    <button type="button" class="mini-del" data-del-idx="${r.idx}" title="Удалить">✕</button>
                   </div>
                 </td>
               </tr>
@@ -2272,12 +2404,12 @@
         return `
           <tr>
             <td>
-              <span class="asset-name">${r.name}</span>
-              <span class="asset-sub">${r.ticker ? `${r.ticker} · ` : ""}${r.issuerName}</span>
+              <span class="asset-name">${escapeHtml(r.name)}</span>
+              <span class="asset-sub">${r.ticker ? `${escapeHtml(r.ticker)} · ` : ""}${escapeHtml(r.issuerName)}</span>
             </td>
             <td>
               <span class="class-dot-label">
-                <span class="c-dot" style="background:${dotColor};"></span>${r.category}
+                <span class="c-dot" style="background:${dotColor};"></span>${escapeHtml(r.category)}
               </span>
             </td>
             <td class="num">${fmtDecimal(r.qty, 0)}</td>
@@ -2290,8 +2422,8 @@
             <td class="num">${fmtDecimal(r.share, 1)}%</td>
             <td class="num">
               <div class="row-btns">
-                <button class="mini-link" onclick="openModal(${r.idx})">Изм.</button>
-                <button class="mini-del" onclick="removeRow(${r.idx})" title="Удалить">✕</button>
+                <button type="button" class="mini-link" data-edit-idx="${r.idx}">Изм.</button>
+                <button type="button" class="mini-del" data-del-idx="${r.idx}" title="Удалить">✕</button>
               </div>
             </td>
           </tr>
@@ -2319,15 +2451,15 @@
       `;
     }
 
-    function setFilter(cat, btn) {
+    function setFilter(cat) {
       activeFilter = cat;
       const searchEl = document.getElementById("searchInput");
       if (searchEl && (cat === "all" || cat === "issuers")) {
         searchEl.value = "";
       }
-      document.querySelectorAll(".fpill").forEach(b => b.classList.remove("active"));
-      const targetBtn = btn || document.querySelector(`.fpill[data-cat="${cat}"]`);
-      if (targetBtn) targetBtn.classList.add("active");
+      document.querySelectorAll(".fpill").forEach(b => {
+        b.classList.toggle("active", b.dataset.cat === cat);
+      });
       renderAll();
     }
 
@@ -2335,13 +2467,6 @@
       const searchEl = document.getElementById("searchInput");
       if (searchEl) searchEl.value = "";
       setFilter(cat);
-    }
-
-    function selectIssuerFilter(issuerName) {
-      setFilter("all");
-      const searchEl = document.getElementById("searchInput");
-      if (searchEl) searchEl.value = issuerName;
-      renderAll();
     }
 
     function togglePieAssetSearch(assetName) {
@@ -2352,12 +2477,7 @@
       } else {
         searchEl.value = assetName;
       }
-      renderAll();
-    }
-
-    function quickFilter(cat) {
-      const target = activeFilter === cat ? "all" : cat;
-      setFilter(target);
+      renderTable(lastRenderedTotalVal);
     }
 
     function sortBy(col) {
@@ -2367,11 +2487,12 @@
         sortCol = col;
         sortAsc = false;
       }
-      renderAll();
+      renderTable(lastRenderedTotalVal);
     }
 
-    let activeBrokerFilter = "Все";
-
+    // =========================================================================
+    // CASHFLOWS & MODAL MANAGEMENT
+    // =========================================================================
     function inferBrokerTag(note) {
       const s = (note || "").toLowerCase();
       if (s.includes("сбер")) return "Сбер";
@@ -2384,11 +2505,6 @@
       return "Прочее";
     }
 
-    function setBrokerFilter(tag) {
-      activeBrokerFilter = tag;
-      renderModalContribList();
-    }
-
     function openCashflowModal() {
       openModal(-1);
       const catSelect = document.getElementById("fCategory");
@@ -2399,7 +2515,7 @@
     }
 
     function startEditContributionInModal(id) {
-      const item = contributions.find(c => c.id === id);
+      const item = contributions.find(c => String(c.id) === String(id));
       if (!item) return;
       document.getElementById("mContribEditId").value = String(item.id);
       document.getElementById("mContribDate").value = item.date;
@@ -2423,7 +2539,6 @@
       const chipsEl = document.getElementById("modalBrokerChips");
       if (!listEl) return;
 
-      // Compute cumulative running total chronologically
       const asc = [...contributions].sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
       let running = 0;
       const withCum = asc.map(c => {
@@ -2431,8 +2546,7 @@
         return { ...c, brokerTag: inferBrokerTag(c.note), cumulative: running };
       });
 
-      // Group sums by broker tag
-      const byBroker = {};
+      const byBroker = Object.create(null);
       withCum.forEach(c => {
         byBroker[c.brokerTag] = (byBroker[c.brokerTag] || 0) + (Number(c.amount) || 0);
       });
@@ -2444,8 +2558,7 @@
         chipsEl.innerHTML = tags.map(t => {
           const sumTxt = t === "Все" ? "" : ` · ${fmtMoney(byBroker[t])}`;
           const cls = t === activeBrokerFilter ? "bchip active" : "bchip";
-          const safeT = t.replace(/'/g, "\\'");
-          return `<button type="button" class="${cls}" onclick="setBrokerFilter('${safeT}')">${t}${sumTxt}</button>`;
+          return `<button type="button" class="${cls}" data-broker-tag="${escapeHtml(t)}">${escapeHtml(t)}${sumTxt}</button>`;
         }).join("");
       }
 
@@ -2459,16 +2572,16 @@
         return `
           <div class="contrib-row">
             <div class="contrib-meta">
-              <span class="contrib-note">${c.note || (isPos ? "Пополнение счёта" : "Вывод средств")}</span>
-              <span class="contrib-date">${formatShortDate(c.date)} · ${c.brokerTag}</span>
+              <span class="contrib-note">${escapeHtml(c.note || (isPos ? "Пополнение счёта" : "Вывод средств"))}</span>
+              <span class="contrib-date">${escapeHtml(formatShortDate(c.date))} · ${escapeHtml(c.brokerTag)}</span>
             </div>
             <div class="contrib-right">
               <div class="contrib-sum-col">
                 <strong class="${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${fmtDecimal(c.amount, 2)} ₽</strong>
                 <span class="contrib-cum">итого ${fmtMoney(c.cumulative)}</span>
               </div>
-              <button type="button" class="mini-link" onclick="startEditContributionInModal(${c.id})" title="Редактировать">Изм.</button>
-              <button type="button" class="mini-del" onclick="deleteContributionFromModal(${c.id})" title="Удалить">✕</button>
+              <button type="button" class="mini-link" data-contrib-edit="${escapeHtml(c.id)}" title="Редактировать">Изм.</button>
+              <button type="button" class="mini-del" data-contrib-del="${escapeHtml(c.id)}" title="Удалить">✕</button>
             </div>
           </div>
         `;
@@ -2489,7 +2602,7 @@
       if (String(document.getElementById("mContribEditId")?.value) === String(id)) {
         cancelEditContributionInModal();
       }
-      contributions = contributions.filter(c => c.id !== id);
+      contributions = contributions.filter(c => String(c.id) !== String(id));
       persist();
       renderModalContribList();
       renderAll();
@@ -2498,7 +2611,7 @@
     function syncPriceFromTotalSpend() {
       const qty = parseFloat(document.getElementById("fQty").value);
       const totalSpend = parseFloat(document.getElementById("fTotalSpendCreate").value);
-      if (!isNaN(qty) && qty > 0 && !isNaN(totalSpend) && totalSpend > 0) {
+      if (Number.isFinite(qty) && qty > 0 && Number.isFinite(totalSpend) && totalSpend > 0) {
         document.getElementById("fAvgPrice").value = (totalSpend / qty).toFixed(4);
       }
       checkExistingTickerHint();
@@ -2509,7 +2622,7 @@
       if (idx < 0) {
         const totalSpend = parseFloat(document.getElementById("fTotalSpendCreate")?.value);
         const qty = parseFloat(document.getElementById("fQty")?.value);
-        if (!isNaN(totalSpend) && totalSpend > 0 && !isNaN(qty) && qty > 0) {
+        if (Number.isFinite(totalSpend) && totalSpend > 0 && Number.isFinite(qty) && qty > 0) {
           document.getElementById("fAvgPrice").value = (totalSpend / qty).toFixed(4);
         }
         checkExistingTickerHint();
@@ -2556,6 +2669,14 @@
         return;
       }
 
+      if (/^SU\d{5}RMFS\d$/.test(rawTicker)) {
+        const catEl = document.getElementById("fCategory");
+        const boardEl = document.getElementById("fBoard");
+        if (catEl && catEl.value === "Облигации" && boardEl) {
+          boardEl.value = "TQOB";
+        }
+      }
+
       const existing = holdings.find(h => h.ticker && h.ticker.toUpperCase() === rawTicker);
       if (!existing) {
         banner.style.display = "none";
@@ -2568,7 +2689,7 @@
       const addInvested = totalSpend > 0 ? totalSpend : (addQty * unitPrice);
 
       const oldInv = existing.investedExact !== undefined ? existing.investedExact : (existing.qty * existing.avgPrice);
-      let previewText = `Бумага <strong>${existing.name}</strong> уже есть в портфеле (${fmtDecimal(existing.qty, 0)} шт. по ${fmtDecimal(existing.avgPrice, 2)} ₽). При сохранении покупка автоматически приплюсуется с пересчётом средней.`;
+      let previewText = `Бумага <strong>${escapeHtml(existing.name)}</strong> уже есть в портфеле (${fmtDecimal(existing.qty, 0)} шт. по ${fmtDecimal(existing.avgPrice, 2)} ₽). При сохранении покупка автоматически приплюсуется с пересчётом средней.`;
 
       if (addQty > 0 && addInvested > 0) {
         const resQty = existing.qty + addQty;
@@ -2593,7 +2714,7 @@
       if (document.getElementById("avgPreviewBadge")) document.getElementById("avgPreviewBadge").textContent = "";
       if (banner) banner.style.display = "none";
 
-      if (idx >= 0) {
+      if (idx >= 0 && holdings[idx]) {
         const item = holdings[idx];
         document.getElementById("modalTitle").textContent = "Редактировать позицию";
         catSelect.value = item.category;
@@ -2659,11 +2780,33 @@
       }
     }
 
+    async function fetchWithTimeout(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchSingleMoexTicker(market, board, ticker) {
+      const safeTicker = ticker.replace(/[^A-Z0-9._-]/g, "");
+      if (!safeTicker) return null;
+      const targetUrl = `https://iss.moex.com/iss/engines/stock/markets/${market}/boards/${board}/securities/${encodeURIComponent(safeTicker)}.json?iss.meta=off&iss.only=securities,marketdata`;
+      return await fetchWithTimeout(targetUrl, 7000);
+    }
+
     async function lookupMoexTickerName() {
       const tickerInput = document.getElementById("fTicker");
       const nameInput = document.getElementById("fName");
       if (!tickerInput || !nameInput) return;
-      const val = tickerInput.value.trim().toUpperCase();
+      const val = tickerInput.value.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "");
+      tickerInput.value = val;
       if (!val) return;
 
       checkExistingTickerHint();
@@ -2679,21 +2822,40 @@
 
       if (nameInput.value.trim().length > 0) return;
 
-      const board = document.getElementById("fBoard")?.value || "TQCB";
-      const market = board === "TQBR" ? "shares" : "bonds";
-      
+      if (/^SU\d{5}RMFS\d$/.test(val)) {
+        document.getElementById("fCategory").value = "Облигации";
+        document.getElementById("fBoard").value = "TQOB";
+        nameInput.value = formatReadableSecurityName(val, "");
+        const issuerInput = document.getElementById("fIssuer");
+        if (issuerInput && !issuerInput.value.trim()) {
+          issuerInput.value = "Минфин России (ОФЗ)";
+        }
+        return;
+      }
+
+      const initialBoard = document.getElementById("fBoard")?.value || "TQCB";
+      const boardsToTry = initialBoard === "TQBR" ? ["TQBR"] : Array.from(new Set([initialBoard, "TQOB", "TQCB", "TQOY"]));
+
       nameInput.placeholder = "Поиск в MOEX...";
       try {
-        const json = await fetchSingleMoexTicker(market, board, val);
-        if (json && json.securities && json.securities.data && json.securities.data.length > 0) {
-          const cols = json.securities.columns || [];
-          const row = json.securities.data[0];
-          const nameIdx = cols.indexOf("SHORTNAME") >= 0 ? cols.indexOf("SHORTNAME") : cols.indexOf("SECNAME");
-          if (nameIdx >= 0 && row[nameIdx]) {
-            nameInput.value = row[nameIdx];
-            const issuerInput = document.getElementById("fIssuer");
-            if (issuerInput && !issuerInput.value.trim()) {
-              issuerInput.value = inferIssuer({ ticker: val, name: row[nameIdx], category: document.getElementById("fCategory").value });
+        for (const b of boardsToTry) {
+          const market = b === "TQBR" ? "shares" : "bonds";
+          const json = await fetchSingleMoexTicker(market, b, val);
+          if (json && json.securities && Array.isArray(json.securities.data) && json.securities.data.length > 0) {
+            const cols = json.securities.columns || [];
+            const row = json.securities.data[0];
+            const secIdx = cols.indexOf("SECNAME");
+            const shortIdx = cols.indexOf("SHORTNAME");
+            const rawMoexName = (secIdx >= 0 && row[secIdx]) ? String(row[secIdx]) : ((shortIdx >= 0 && row[shortIdx]) ? String(row[shortIdx]) : "");
+            if (rawMoexName) {
+              document.getElementById("fBoard").value = b;
+              const cleanName = formatReadableSecurityName(val, cleanStr(rawMoexName, 100));
+              nameInput.value = cleanName;
+              const issuerInput = document.getElementById("fIssuer");
+              if (issuerInput && !issuerInput.value.trim()) {
+                issuerInput.value = inferIssuer({ ticker: val, name: cleanName, category: document.getElementById("fCategory").value });
+              }
+              break;
             }
           }
         }
@@ -2709,10 +2871,10 @@
         const editIdRaw = document.getElementById("mContribEditId")?.value || "";
         const date = document.getElementById("mContribDate").value;
         const amount = parseFloat(document.getElementById("mContribAmount").value);
-        const note = document.getElementById("mContribNote").value.trim();
+        const note = cleanStr(document.getElementById("mContribNote").value, 100);
 
-        if (!date || isNaN(amount) || amount === 0) {
-          alert("Укажите дату и ненулевую сумму пополнения (+) или вывода (−).");
+        if (!isValidIsoDate(date) || !Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 1e13) {
+          alert("Укажите корректную дату и ненулевую сумму пополнения (+) или вывода (−).");
           return;
         }
 
@@ -2744,17 +2906,18 @@
         return;
       }
 
-      const board = document.getElementById("fBoard").value;
-      const rawTicker = document.getElementById("fTicker").value.trim().toUpperCase();
-      const rawName = document.getElementById("fName").value.trim();
+      if (!ALLOWED_CATEGORIES.has(category)) return;
+      const board = ALLOWED_BOARDS.has(document.getElementById("fBoard").value) ? document.getElementById("fBoard").value : "TQCB";
+      const rawTicker = cleanStr(document.getElementById("fTicker").value, 24).toUpperCase().replace(/[^A-Z0-9._-]/g, "");
+      const rawName = cleanStr(document.getElementById("fName").value, 100);
       const qty = parseFloat(document.getElementById("fQty").value);
       const totalSpendCreate = parseFloat(document.getElementById("fTotalSpendCreate")?.value);
       let avgPrice = parseFloat(document.getElementById("fAvgPrice").value);
-      if (idx < 0 && !isNaN(totalSpendCreate) && totalSpendCreate > 0 && !isNaN(qty) && qty > 0) {
+      if (idx < 0 && Number.isFinite(totalSpendCreate) && totalSpendCreate > 0 && Number.isFinite(qty) && qty > 0) {
         avgPrice = Number((totalSpendCreate / qty).toFixed(4));
       }
       const parsedCurr = parseFloat(document.getElementById("fCurrPrice").value);
-      const currPrice = (!isNaN(parsedCurr) && parsedCurr > 0) ? parsedCurr : avgPrice;
+      const currPrice = (Number.isFinite(parsedCurr) && parsedCurr > 0) ? parsedCurr : avgPrice;
 
       if (category !== "Золото" && !rawTicker && !rawName) {
         alert("Укажите тикер или наименование бумаги, количество и цену покупки.");
@@ -2764,26 +2927,26 @@
         alert("Укажите наименование монеты, количество и цену покупки.");
         return;
       }
-      if (isNaN(qty) || qty <= 0 || isNaN(avgPrice) || avgPrice <= 0) {
+      if (!Number.isFinite(qty) || qty <= 0 || qty > 1e10 || !Number.isFinite(avgPrice) || avgPrice <= 0 || avgPrice > 1e10) {
         alert("Заполните корректное количество и цену покупки.");
         return;
       }
 
       const ticker = rawTicker;
-      const name = rawName || rawTicker;
-      const rawIssuer = document.getElementById("fIssuer")?.value.trim() || "";
+      const name = formatReadableSecurityName(rawTicker, rawName);
+      const rawIssuer = cleanStr(document.getElementById("fIssuer")?.value, 100);
       const issuer = rawIssuer || inferIssuer({ ticker, name, category });
 
-      if (idx >= 0) {
+      if (idx >= 0 && holdings[idx]) {
         const orig = holdings[idx];
         const addQty = parseFloat(document.getElementById("fAddQty")?.value) || 0;
         const addTotalCost = parseFloat(document.getElementById("fAddTotalCost")?.value) || 0;
 
-        if (addQty > 0 && addTotalCost <= 0) {
+        if (addQty > 0 && (!Number.isFinite(addTotalCost) || addTotalCost <= 0)) {
           alert("Укажите общую затраченную сумму сделки (₽) для докупленных бумаг.");
           return;
         }
-        if (addTotalCost > 0 && addQty <= 0) {
+        if (addTotalCost > 0 && (!Number.isFinite(addQty) || addQty <= 0)) {
           alert("Укажите количество докупленных бумаг (шт.).");
           return;
         }
@@ -2811,7 +2974,7 @@
           name,
           issuer,
           category,
-          board,
+          board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
           qty: finalQty,
           avgPrice: finalAvgPrice,
           investedExact: finalInvested,
@@ -2830,7 +2993,7 @@
           ? holdings.findIndex(h => h.ticker && h.ticker.toUpperCase() === ticker)
           : -1;
 
-        const addedInvested = (!isNaN(totalSpendCreate) && totalSpendCreate > 0)
+        const addedInvested = (Number.isFinite(totalSpendCreate) && totalSpendCreate > 0)
           ? Number(totalSpendCreate.toFixed(2))
           : Number((qty * avgPrice).toFixed(2));
 
@@ -2844,10 +3007,11 @@
           holdings[existingIdx] = {
             ...ex,
             name: name || ex.name,
+            issuer: rawIssuer || ex.issuer,
             qty: mergedQty,
             avgPrice: mergedAvg,
             investedExact: mergedInvested,
-            currPrice: (!isNaN(parsedCurr) && parsedCurr > 0) ? parsedCurr : ex.currPrice
+            currPrice: (Number.isFinite(parsedCurr) && parsedCurr > 0) ? parsedCurr : ex.currPrice
           };
         } else {
           holdings.push({
@@ -2855,7 +3019,7 @@
             name,
             issuer,
             category,
-            board,
+            board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
             qty,
             avgPrice,
             investedExact: addedInvested,
@@ -2877,6 +3041,7 @@
     }
 
     function removeRow(idx) {
+      if (!holdings[idx]) return;
       if (confirm(`Удалить позицию «${holdings[idx].name}»?`)) {
         holdings.splice(idx, 1);
         persist();
@@ -2884,43 +3049,11 @@
       }
     }
 
-    async function fetchMoexBoardWithFallback(market, board) {
-      const targetUrl = `https://iss.moex.com/iss/engines/stock/markets/${market}/boards/${board}/securities.json?iss.meta=off&iss.only=securities,marketdata`;
-      try {
-        const res = await fetch(targetUrl);
-        if (res.ok) return await res.json();
-      } catch (e) {}
-
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-      ];
-      for (const proxyUrl of proxies) {
-        try {
-          const res = await fetch(proxyUrl);
-          if (res.ok) return await res.json();
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function fetchSingleMoexTicker(market, board, ticker) {
-      const targetUrl = `https://iss.moex.com/iss/engines/stock/markets/${market}/boards/${board}/securities/${encodeURIComponent(ticker)}.json?iss.meta=off&iss.only=securities,marketdata`;
-      try {
-        const res = await fetch(targetUrl);
-        if (res.ok) return await res.json();
-      } catch (e) {}
-      try {
-        const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
-        if (res.ok) return await res.json();
-      } catch (e) {}
-      return null;
-    }
-
-    let moexBondSpecs = JSON.parse(localStorage.getItem("gsheets_moex_bond_specs_v1") || "{}");
-
+    // =========================================================================
+    // MARKET DATA SYNC (MOEX + CBR + CoinGecko — Direct HTTPS, Parallelized)
+    // =========================================================================
     function extractPriceFromMoexJson(json, board) {
-      const map = {};
+      const map = Object.create(null);
       if (!json || !json.securities || !json.marketdata) return map;
 
       const sCols = json.securities.columns || [];
@@ -2941,22 +3074,22 @@
       const mClose = mCols.indexOf("CLOSEPRICE");
       const mYield = mCols.indexOf("YIELD");
 
-      const mdMap = {};
-      const mdYieldMap = {};
+      const mdMap = Object.create(null);
+      const mdYieldMap = Object.create(null);
       (json.marketdata.data || []).forEach(r => {
         const id = r[mId];
-        const liveP = r[mLast] || r[mCurr] || r[mMkt] || r[mClose];
-        if (id && liveP !== null && liveP !== undefined && Number(liveP) > 0) {
-          mdMap[id] = Number(liveP);
+        const liveP = Number(r[mLast]) || Number(r[mCurr]) || Number(r[mMkt]) || Number(r[mClose]);
+        if (typeof id === "string" && Number.isFinite(liveP) && liveP > 0) {
+          mdMap[id] = liveP;
         }
-        if (id && mYield >= 0 && r[mYield] !== null) {
+        if (typeof id === "string" && mYield >= 0 && r[mYield] !== null && Number.isFinite(Number(r[mYield]))) {
           mdYieldMap[id] = Number(r[mYield]);
         }
       });
 
       (json.securities.data || []).forEach(r => {
         const id = r[sId];
-        if (!id) return;
+        if (typeof id !== "string" || !id) return;
 
         if (board !== "TQBR") {
           const fv = (sFace >= 0 && Number(r[sFace]) > 0) ? Number(r[sFace]) : 1000;
@@ -2969,11 +3102,11 @@
           if (cPer > 0 || cVal > 0 || nextC) {
             moexBondSpecs[id] = {
               faceValue: fv,
-              couponValue: cVal,
-              couponPeriod: cPer,
-              nextCoupon: (nextC && nextC !== "0000-00-00") ? nextC : null,
-              matDate: (matD && matD !== "0000-00-00") ? matD : null,
-              couponPercent: cPct,
+              couponValue: Number.isFinite(cVal) ? cVal : 0,
+              couponPeriod: Number.isFinite(cPer) ? cPer : 0,
+              nextCoupon: (nextC && isValidIsoDate(nextC) && nextC !== "0000-00-00") ? nextC : null,
+              matDate: (matD && isValidIsoDate(matD) && matD !== "0000-00-00") ? matD : null,
+              couponPercent: Number.isFinite(cPct) ? cPct : 0,
               isFloater: (cVal <= 0 && yld <= 0)
             };
           }
@@ -2981,8 +3114,8 @@
 
         const prevRaw = (sPrev >= 0 && r[sPrev] !== null && Number(r[sPrev]) > 0) ? Number(r[sPrev]) : null;
         const currRaw = mdMap[id] ?? prevRaw;
-        if (currRaw && currRaw > 0) {
-          const prevFinalRaw = prevRaw ?? currRaw;
+        if (Number.isFinite(currRaw) && currRaw > 0) {
+          const prevFinalRaw = (Number.isFinite(prevRaw) && prevRaw > 0) ? prevRaw : currRaw;
           if (board === "TQBR") {
             map[id] = { curr: currRaw, prev: prevFinalRaw };
           } else {
@@ -2994,7 +3127,10 @@
           }
         }
       });
-      localStorage.setItem("gsheets_moex_bond_specs_v1", JSON.stringify(moexBondSpecs));
+
+      try {
+        localStorage.setItem(MOEX_SPECS_KEY, JSON.stringify(moexBondSpecs));
+      } catch (e) {}
       return map;
     }
 
@@ -3006,74 +3142,64 @@
       status.textContent = "Запрос котировок MOEX...";
 
       try {
-        const cbrRes = await fetch("https://www.cbr-xml-daily.ru/daily_json.js");
-        if (cbrRes.ok) {
-          const cbr = await cbrRes.json();
-          if (cbr?.Valute?.USD?.Value) {
-            rates.usdRub = cbr.Valute.USD.Value;
-            rates.prevUsdRub = cbr.Valute.USD.Previous || cbr.Valute.USD.Value;
-          }
-        }
-
         const boards = ["TQBR", "TQOB", "TQCB", "TQOY"];
-        const prices = {};
+        const [cbr, gldJson, ...boardJsons] = await Promise.all([
+          fetchWithTimeout("https://www.cbr-xml-daily.ru/daily_json.js", 7000),
+          fetchWithTimeout("https://iss.moex.com/iss/engines/currency/markets/selt/boards/CETS/securities/GLDRUB_TOM.json?iss.meta=off&iss.only=securities,marketdata", 7000),
+          ...boards.map(board => {
+            const market = board === "TQBR" ? "shares" : "bonds";
+            return fetchWithTimeout(`https://iss.moex.com/iss/engines/stock/markets/${market}/boards/${board}/securities.json?iss.meta=off&iss.only=securities,marketdata`, 9000);
+          })
+        ]);
 
-        for (const board of boards) {
-          const market = board === "TQBR" ? "shares" : "bonds";
-          const json = await fetchMoexBoardWithFallback(market, board);
-          const boardPrices = extractPriceFromMoexJson(json, board);
-          Object.assign(prices, boardPrices);
+        if (cbr?.Valute?.USD?.Value && Number.isFinite(cbr.Valute.USD.Value)) {
+          rates.usdRub = cbr.Valute.USD.Value;
+          rates.prevUsdRub = Number.isFinite(cbr.Valute.USD.Previous) ? cbr.Valute.USD.Previous : cbr.Valute.USD.Value;
         }
+
+        const prices = Object.create(null);
+        boards.forEach((board, idx) => {
+          const boardPrices = extractPriceFromMoexJson(boardJsons[idx], board);
+          Object.assign(prices, boardPrices);
+        });
 
         const missingItems = holdings.filter(h => h.category !== "Золото" && h.ticker && !prices[h.ticker]);
-        for (const item of missingItems) {
-          const market = item.board === "TQBR" ? "shares" : "bonds";
-          const singleJson = await fetchSingleMoexTicker(market, item.board, item.ticker);
-          const singleMap = extractPriceFromMoexJson(singleJson, item.board);
-          if (singleMap[item.ticker]) {
-            prices[item.ticker] = singleMap[item.ticker];
-          }
+        if (missingItems.length > 0) {
+          await Promise.all(missingItems.map(async item => {
+            const market = item.board === "TQBR" ? "shares" : "bonds";
+            const singleJson = await fetchSingleMoexTicker(market, item.board, item.ticker);
+            const singleMap = extractPriceFromMoexJson(singleJson, item.board);
+            if (singleMap[item.ticker]) {
+              prices[item.ticker] = singleMap[item.ticker];
+            }
+          }));
         }
 
         let gotLiveGold = false;
-        try {
-          const gldUrl = "https://iss.moex.com/iss/engines/currency/markets/selt/boards/CETS/securities/GLDRUB_TOM.json?iss.meta=off&iss.only=securities,marketdata";
-          let gldRes = await fetch(gldUrl).catch(() => null);
-          if (!gldRes || !gldRes.ok) {
-            gldRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(gldUrl)}`).catch(() => null);
+        if (gldJson?.securities && gldJson?.marketdata) {
+          const gSecCols = gldJson.securities.columns || [];
+          const gMdCols = gldJson.marketdata.columns || [];
+          const mdRow = gldJson.marketdata.data?.[0] || [];
+          const secRow = gldJson.securities.data?.[0] || [];
+          const gLast = Number(mdRow[gMdCols.indexOf("LAST")]) || Number(mdRow[gMdCols.indexOf("LCURRENTPRICE")]) || Number(mdRow[gMdCols.indexOf("MARKETPRICE")]);
+          const gPrev = Number(secRow[gSecCols.indexOf("PREVPRICE")]);
+          const gramPriceMoex = gLast || gPrev;
+          const prevGramPriceMoex = (Number.isFinite(gPrev) && gPrev > 1000) ? gPrev : gramPriceMoex;
+          if (Number.isFinite(gramPriceMoex) && gramPriceMoex > 1000) {
+            rates.goldGramRubDirect = gramPriceMoex;
+            rates.prevGoldGramRubDirect = prevGramPriceMoex;
+            rates.xauUsd = (gramPriceMoex * 31.1034768) / rates.usdRub;
+            gotLiveGold = true;
           }
-          if (gldRes && gldRes.ok) {
-            const gldJson = await gldRes.json();
-            const gSecCols = gldJson.securities.columns || [];
-            const gMdCols = gldJson.marketdata.columns || [];
-            const mdRow = gldJson.marketdata.data?.[0] || [];
-            const secRow = gldJson.securities.data?.[0] || [];
-            const gLast = mdRow[gMdCols.indexOf("LAST")] || mdRow[gMdCols.indexOf("LCURRENTPRICE")] || mdRow[gMdCols.indexOf("MARKETPRICE")];
-            const gPrev = secRow[gSecCols.indexOf("PREVPRICE")];
-            const gramPriceMoex = gLast || gPrev;
-            const prevGramPriceMoex = (gPrev && gPrev > 1000) ? gPrev : gramPriceMoex;
-            if (gramPriceMoex && gramPriceMoex > 1000) {
-              rates.goldGramRubDirect = gramPriceMoex;
-              rates.prevGoldGramRubDirect = prevGramPriceMoex;
-              rates.xauUsd = (gramPriceMoex * 31.1034768) / rates.usdRub;
-              gotLiveGold = true;
-            }
-          }
-        } catch (err) {}
+        }
 
         if (!gotLiveGold) {
-          try {
-            const spotRes = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd");
-            if (spotRes.ok) {
-              const spotJson = await spotRes.json();
-              const ozUsd = spotJson?.["pax-gold"]?.usd;
-              if (ozUsd && ozUsd > 1000) {
-                rates.xauUsd = ozUsd;
-                rates.goldGramRubDirect = (ozUsd / 31.1034768) * rates.usdRub;
-                gotLiveGold = true;
-              }
-            }
-          } catch (err2) {}
+          const spotJson = await fetchWithTimeout("https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd", 6000);
+          const ozUsd = Number(spotJson?.["pax-gold"]?.usd);
+          if (Number.isFinite(ozUsd) && ozUsd > 1000) {
+            rates.xauUsd = ozUsd;
+            rates.goldGramRubDirect = (ozUsd / 31.1034768) * rates.usdRub;
+          }
         }
 
         let updated = 0;
@@ -3089,9 +3215,10 @@
         renderAll();
         syncPayoutsData(true);
         const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        const totalTrackable = holdings.filter(h => h.category !== "Золото" && h.ticker).length;
         status.textContent = updated > 0
-          ? `Обновлено в ${t} (MOEX: ${updated} из ${holdings.filter(h => h.category !== "Золото" && h.ticker).length})`
-          : `MOEX недоступен из браузера в ${t} (показаны сохранённые цены)`;
+          ? `Обновлено в ${t} (MOEX: ${updated} из ${totalTrackable})`
+          : `MOEX недоступен в ${t} (показаны сохранённые цены)`;
       } catch (e) {
         status.textContent = "Ошибка сети MOEX (используются сохранённые цены)";
       } finally {
@@ -3100,26 +3227,22 @@
       }
     }
 
-    
-    function formatShortDate(isoDate) {
-      if (!isoDate || isoDate.length < 10) return isoDate;
-      const [y, m, d] = isoDate.split("-");
-      return `${d}.${m}.${y.slice(2)}`;
-    }
-
-    function renderGrowthChart(currentTotalValue, currentCostBasis, currentNetContrib) {
-
+    // =========================================================================
+    // GROWTH CHART
+    // =========================================================================
+    function renderGrowthChart(currentCostBasis) {
+      if (typeof Chart === "undefined") return;
 
       const dateSet = new Set();
       contributions.forEach(c => { if (c.date) dateSet.add(c.date); });
       historySnapshots.forEach(s => { if (s.date) dateSet.add(s.date); });
       const sortedDates = Array.from(dateSet).sort();
 
-      const snapMap = {};
+      const snapMap = Object.create(null);
       historySnapshots.forEach(s => { snapMap[s.date] = s; });
 
       let runningContrib = 0;
-      const contribByDate = {};
+      const contribByDate = Object.create(null);
       [...contributions].sort((a, b) => a.date.localeCompare(b.date)).forEach(c => {
         runningContrib += Number(c.amount) || 0;
         contribByDate[c.date] = runningContrib;
@@ -3148,7 +3271,6 @@
         valueSeries.push(lastKnownVal !== null ? Math.round(lastKnownVal) : Math.round(lastKnownContrib));
       });
 
-      // Compute dynamic Y-axis floor so wave contours are expressive while staying grounded
       const allNums = [...valueSeries, ...costSeries, ...contribSeries].filter(n => n > 0);
       const minVal = allNums.length ? Math.min(...allNums) : 0;
       const maxVal = allNums.length ? Math.max(...allNums) : 1000000;
@@ -3166,7 +3288,6 @@
         return;
       }
 
-      // Cohesive soft-wave palette synced with Pie Chart (#0071e3 Blue, #34a853 Green, #e67e22 Orange)
       growthChart = new Chart(ctx, {
         type: "line",
         data: {
@@ -3290,74 +3411,11 @@
           }
         }
       });
-
     }
 
-    function openContribModal() {
-      document.getElementById("cDate").value = getTodayIso();
-      document.getElementById("cAmount").value = "";
-      document.getElementById("cNote").value = "";
-      renderContribList();
-      document.getElementById("contribModal").classList.add("open");
-    }
-
-    function closeContribModal() {
-      document.getElementById("contribModal").classList.remove("open");
-    }
-
-    function renderContribList() {
-      const sorted = [...contributions].sort((a, b) => b.date.localeCompare(a.date));
-      const listEl = document.getElementById("contribList");
-      listEl.innerHTML = sorted.map(c => {
-        const isPos = Number(c.amount) >= 0;
-        return `
-          <div class="contrib-row">
-            <div class="contrib-meta">
-              <span class="contrib-note">${c.note || (isPos ? "Пополнение счёта" : "Вывод средств")}</span>
-              <span class="contrib-date">${formatShortDate(c.date)}</span>
-            </div>
-            <div class="contrib-right">
-              <strong class="${isPos ? "pos" : "neg"}">${isPos ? "+" : ""}${fmtDecimal(c.amount, 2)} ₽</strong>
-              <button class="mini-del" onclick="deleteContribution(${c.id})" title="Удалить">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("contribTotalLabel").textContent = fmtDecimal(getNetContributionsTotal(), 2) + " ₽";
-    }
-
-    function addContribution() {
-      const date = document.getElementById("cDate").value;
-      const amount = parseFloat(document.getElementById("cAmount").value);
-      const note = document.getElementById("cNote").value.trim();
-
-      if (!date || isNaN(amount) || amount === 0) {
-        alert("Укажите дату и ненулевую сумму пополнения или вывода.");
-        return;
-      }
-
-      contributions.push({
-        id: Date.now(),
-        date,
-        amount: Number(amount.toFixed(2)),
-        note: note || (amount > 0 ? "Пополнение счёта" : "Вывод средств")
-      });
-
-      document.getElementById("cAmount").value = "";
-      document.getElementById("cNote").value = "";
-      persist();
-      renderContribList();
-      renderAll();
-    }
-
-    function deleteContribution(id) {
-      contributions = contributions.filter(c => c.id !== id);
-      persist();
-      renderContribList();
-      renderAll();
-    }
-
+    // =========================================================================
+    // BACKUP EXPORT / IMPORT / CLEAR
+    // =========================================================================
     function exportBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -3383,19 +3441,18 @@
       historySnapshots = [];
       expandedIssuers = {};
       payoutsCache = { updatedAt: 0, bonds: {}, dividends: {} };
+      moexBondSpecs = {};
 
       localStorage.setItem(EMPTY_STATE_KEY, "1");
       localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
       localStorage.setItem(CONTRIB_KEY, JSON.stringify([]));
       localStorage.setItem(HISTORY_KEY, JSON.stringify([]));
       localStorage.removeItem(PAYOUTS_CACHE_KEY);
-      localStorage.removeItem("gsheets_moex_bond_specs_v1");
-      moexBondSpecs = {};
+      localStorage.removeItem(MOEX_SPECS_KEY);
 
       updateIssuersDatalist();
       renderAll();
       closeModal();
-      closeContribModal();
 
       const status = document.getElementById("syncStatus");
       if (status) status.textContent = "Портфель очищен";
@@ -3403,45 +3460,56 @@
 
     function importBackup(event) {
       const file = event.target.files?.[0];
+      event.target.value = "";
       if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        alert("Файл слишком большой (максимум 2 МБ).");
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = e => {
-        try {
-          const data = JSON.parse(e.target.result);
-          localStorage.removeItem(EMPTY_STATE_KEY);
-          if (Array.isArray(data.holdings)) holdings = deduplicateHoldings(data.holdings);
-          if (Array.isArray(data.contributions)) contributions = data.contributions;
-          if (Array.isArray(data.historySnapshots)) historySnapshots = data.historySnapshots;
-          persist();
-          renderAll();
-          closeModal();
-          closeContribModal();
-          alert("Данные портфеля и история успешно восстановлены (дубликаты автоматически объединены).");
-        } catch (err) {
-          alert("Не удалось прочитать файл резервной копии.");
+        const data = safeJsonParse(e.target?.result, null);
+        if (!data || typeof data !== "object") {
+          alert("Не удалось прочитать файл резервной копии: некорректный JSON.");
+          return;
         }
+
+        const hasHoldings = Array.isArray(data.holdings);
+        const hasContribs = Array.isArray(data.contributions);
+        const hasSnapshots = Array.isArray(data.historySnapshots);
+        if (!hasHoldings && !hasContribs && !hasSnapshots) {
+          alert("Файл не содержит корректных разделов портфеля.");
+          return;
+        }
+
+        localStorage.removeItem(EMPTY_STATE_KEY);
+        if (hasHoldings) {
+          holdings = deduplicateHoldings(data.holdings.slice(0, MAX_HOLDINGS_COUNT));
+        }
+        if (hasContribs) {
+          contributions = data.contributions.slice(0, MAX_CONTRIB_COUNT).map(sanitizeContribution).filter(Boolean);
+        }
+        if (hasSnapshots) {
+          historySnapshots = data.historySnapshots.slice(0, MAX_SNAPSHOTS_COUNT).map(sanitizeSnapshot).filter(Boolean);
+        }
+
+        ensureIssuersPopulated();
+        persist();
+        renderAll();
+        closeModal();
+        alert("Данные портфеля и история успешно восстановлены (проверены и объединены дубликаты).");
       };
       reader.readAsText(file);
-      event.target.value = "";
     }
 
-
     // =========================================================================
-    // 12-MONTH PAYOUTS ENGINE (MOEX Bondization + Floaters + Dohod.ru Dividends)
+    // 12-MONTH PAYOUTS ENGINE (MOEX Bondization + Verified Dividends)
     // =========================================================================
-    const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v3";
-    const CB_RATE_KEY = "gsheets_cb_rate_v1";
-
-    let cbKeyRate = parseFloat(localStorage.getItem(CB_RATE_KEY)) || 16.5;
-    let applyNdfl = false;
-    let payoutsCache = JSON.parse(localStorage.getItem(PAYOUTS_CACHE_KEY)) || { updatedAt: 0, bonds: {}, dividends: {} };
-    let monthlyBuckets = [];
-    let hidePopoverTimer = null;
-
-    // Fallback coupon metadata (used immediately before/if MOEX bondization responds)
     const FALLBACK_BOND_SCHEDULES = {
       "SU26247RMFS5": { freqMonths: 6, anchorMonth: 5, couponRub: 61.08, isFloater: false, matDate: "2039-05-11" },
       "SU26248RMFS3": { freqMonths: 6, anchorMonth: 6, couponRub: 61.08, isFloater: false, matDate: "2040-05-16" },
+      "SU26254RMFS1": { freqMonths: 6, anchorMonth: 4, couponRub: 64.82, isFloater: false, matDate: "2040-10-03" },
       "RU000A10C8F3": { freqMonths: 1, anchorMonth: 1, couponRub: 17.67, isFloater: false, matDate: "2028-07-23" },
       "RU000A10DA74": { freqMonths: 1, anchorMonth: 1, couponRub: 17.67, isFloater: false, matDate: "2028-10-15" },
       "RU000A10CM06": { freqMonths: 1, anchorMonth: 1, couponRub: 20.55, isFloater: false, matDate: "2028-08-25" },
@@ -3453,7 +3521,6 @@
       "RU000A10D3S6": { freqMonths: 1, anchorMonth: 1, couponRub: 15.21, isFloater: false, matDate: "2028-04-02" }
     };
 
-    // Fallback 12m dividend forecast (per share, RUB & typical payout months) — overwritten by live dohod.ru / MOEX
     const FALLBACK_DIVIDENDS = {
       "LKOH":  [{ month: 12, dps: 514.0 }, { month: 6, dps: 540.0 }],
       "SBERP": [{ month: 7, dps: 36.2 }],
@@ -3465,13 +3532,13 @@
       "NMTP":  [{ month: 7, dps: 0.85 }],
       "PLZL":  [],
       "NLMK":  [],
-      "GMKN":  [],
+      "GMKN":  [{ month: 6, dps: 3.63 }, { month: 10, dps: 1.59 }],
       "CHMF":  [],
       "T":     [{ month: 12, dps: 4.8 }, { month: 5, dps: 4.9 }, { month: 8, dps: 5.3 }, { month: 10, dps: 5.7 }],
       "MOEX":  [{ month: 5, dps: 20.0 }],
       "YDEX":  [{ month: 4, dps: 80.0 }, { month: 10, dps: 80.0 }],
       "OZON":  [],
-      "OZPH":  [{ month: 6, dps: 1.8 }]
+      "OZPH":  [{ month: 1, dps: 0.51 }, { month: 6, dps: 0.55 }, { month: 7, dps: 0.57 }, { month: 10, dps: 0.58 }]
     };
 
     const MONTH_NAMES_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
@@ -3484,46 +3551,17 @@
       renderPayoutsBlock();
     }
 
-    function promptCbRate() {
-      const val = prompt("Укажите ключевую ставку ЦБ РФ (%) для расчёта будущих купонов по флоатерам:", String(cbKeyRate));
-      if (val === null) return;
-      const parsed = parseFloat(val.replace(",", "."));
-      if (!isNaN(parsed) && parsed > 0 && parsed < 100) {
-        cbKeyRate = parsed;
-        localStorage.setItem(CB_RATE_KEY, String(cbKeyRate));
-        const btn = document.getElementById("btnCbRate");
-        if (btn) btn.textContent = `ЦБ ${fmtDecimal(cbKeyRate, 1)}%`;
-        renderPayoutsBlock();
-      }
-    }
-
-    async function fetchJsonWithProxy(targetUrl) {
-      try {
-        const res = await fetch(targetUrl);
-        if (res.ok) return await res.json();
-      } catch (e) {}
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-      ];
-      for (const p of proxies) {
-        try {
-          const res = await fetch(p);
-          if (res.ok) return await res.json();
-        } catch (e) {}
-      }
-      return null;
-    }
-
     async function fetchBondCouponsMoex(ticker) {
+      const safeTicker = ticker.replace(/[^A-Z0-9._-]/g, "");
+      if (!safeTicker) return null;
+
       let allRows = [];
       let cols = [];
       let start = 0;
 
-      // Fetch full coupon schedule with limit=100 so long bonds complete in 1 request
       while (start < 300) {
-        const targetUrl = `https://iss.moex.com/iss/statistics/engines/stock/markets/bonds/bondization/${encodeURIComponent(ticker)}.json?iss.meta=off&iss.only=coupons,coupons.cursor&limit=100&start=${start}`;
-        const json = await fetchJsonWithProxy(targetUrl);
+        const targetUrl = `https://iss.moex.com/iss/statistics/engines/stock/markets/bonds/bondization/${encodeURIComponent(safeTicker)}.json?iss.meta=off&iss.only=coupons,coupons.cursor&limit=100&start=${start}`;
+        const json = await fetchWithTimeout(targetUrl, 7000);
         if (!json?.coupons?.data) break;
         if (cols.length === 0) cols = json.coupons.columns || [];
         const pageRows = json.coupons.data;
@@ -3538,15 +3576,14 @@
         if (start >= total || pageSize <= 0) break;
       }
 
-      // If bondization didn't return rows, synthesize schedule directly from live MOEX board specs (NEXTCOUPON + COUPONPERIOD + COUPONVALUE)
       if (allRows.length === 0) {
-        let spec = moexBondSpecs[ticker];
+        let spec = moexBondSpecs[safeTicker];
         if (!spec) {
           for (const b of ["TQCB", "TQOB", "TQOY", "TQIR"]) {
-            const sJson = await fetchSingleMoexTicker("bonds", b, ticker);
+            const sJson = await fetchSingleMoexTicker("bonds", b, safeTicker);
             if (sJson) {
               extractPriceFromMoexJson(sJson, b);
-              spec = moexBondSpecs[ticker];
+              spec = moexBondSpecs[safeTicker];
               if (spec) break;
             }
           }
@@ -3584,7 +3621,6 @@
 
       const today = getTodayIso();
 
-      // Detect spread from latest known coupon rate if bond is a floater
       let knownRatePrc = null;
       for (const r of allRows) {
         if (r[idxPrc] !== null && Number(r[idxPrc]) > 0) {
@@ -3596,11 +3632,11 @@
       const futureCoupons = [];
       for (const r of allRows) {
         const cDate = r[idxDate];
-        if (!cDate || cDate < today) continue;
+        if (!isValidIsoDate(cDate) || cDate < today) continue;
         const valRub = r[idxVal] !== null ? Number(r[idxVal]) : 0;
         const face = Number(r[idxFace]) || 1000;
         let days = 30;
-        if (r[idxStart] && cDate) {
+        if (r[idxStart] && isValidIsoDate(r[idxStart])) {
           const d1 = new Date(r[idxStart]);
           const d2 = new Date(cDate);
           const diff = Math.round((d2 - d1) / 86400000);
@@ -3608,19 +3644,14 @@
         }
         futureCoupons.push({
           date: cDate,
-          valueRub: valRub > 0 ? valRub : null,
-          isFloater: valRub <= 0,
+          valueRub: (Number.isFinite(valRub) && valRub > 0) ? valRub : null,
+          isFloater: !(Number.isFinite(valRub) && valRub > 0),
           spread: estimatedSpread,
           days,
-          face
+          face: Number.isFinite(face) && face > 0 ? face : 1000
         });
       }
       return futureCoupons;
-    }
-
-    async function fetchDohodDividends() {
-      // Используем проверенный справочник FALLBACK_DIVIDENDS, чтобы избежать попадания случайных чисел из HTML-таблиц
-      return null;
     }
 
     async function syncPayoutsData(force = false) {
@@ -3641,20 +3672,21 @@
         }
       }));
 
-      const dohodDivs = await fetchDohodDividends();
       payoutsCache = {
         updatedAt: now,
         bonds: newBonds,
-        dividends: dohodDivs || {}
+        dividends: {}
       };
-      localStorage.setItem(PAYOUTS_CACHE_KEY, JSON.stringify(payoutsCache));
+      try {
+        localStorage.setItem(PAYOUTS_CACHE_KEY, JSON.stringify(payoutsCache));
+      } catch (e) {}
       renderPayoutsBlock();
     }
 
     function build12MonthBuckets() {
       const now = new Date();
       const startYear = now.getFullYear();
-      const startMonth = now.getMonth(); // 0..11
+      const startMonth = now.getMonth();
       const todayIso = getTodayIso();
 
       const buckets = [];
@@ -3675,7 +3707,7 @@
         });
       }
 
-      const bucketByYm = {};
+      const bucketByYm = Object.create(null);
       buckets.forEach(b => { bucketByYm[b.ym] = b; });
       const taxFactor = applyNdfl ? 0.87 : 1.0;
 
@@ -3735,7 +3767,8 @@
               const m1 = b.monthIdx + 1;
               const estDate = `${b.ym}-15`;
               if (fb.matDate && estDate > fb.matDate) return;
-              const matches = fb.freqMonths === 1 || ((m1 - fb.anchorMonth) % fb.freqMonths === 0);
+              const mod = (((m1 - fb.anchorMonth) % fb.freqMonths) + fb.freqMonths) % fb.freqMonths;
+              const matches = fb.freqMonths === 1 || mod === 0;
               if (!matches) return;
               let perBond = fb.couponRub;
               let tag = "";
@@ -3757,8 +3790,7 @@
             });
           }
         } else if (h.category === "Акции" && h.ticker) {
-          const liveDivs = payoutsCache.dividends?.[h.ticker];
-          const divList = (Array.isArray(liveDivs) && liveDivs.length > 0) ? liveDivs : (FALLBACK_DIVIDENDS[h.ticker] || []);
+          const divList = FALLBACK_DIVIDENDS[h.ticker] || [];
           divList.forEach(dv => {
             const target = buckets.find(b => (b.monthIdx + 1) === dv.month);
             if (!target) return;
@@ -3784,21 +3816,12 @@
       return buckets;
     }
 
-    function fmtCompactK(v) {
-      if (v <= 0) return "—";
-      if (v >= 1000) {
-        return Math.round(v / 1000) + " т.";
-      }
-      return Math.round(v) + " ₽";
-    }
-
     function renderPayoutsBlock() {
       monthlyBuckets = build12MonthBuckets();
       const totalYear = monthlyBuckets.reduce((s, b) => s + b.bondTotal + b.stockTotal, 0);
       const avgMonth = totalYear / 12;
       const rawMax = Math.max(...monthlyBuckets.map(b => b.bondTotal + b.stockTotal), 1);
 
-      // Choose clean round step (e.g., 50k, 100k, 25k, 10k) for 2 reference ticks
       let step = 100000;
       if (rawMax <= 30000) step = 10000;
       else if (rawMax <= 75000) step = 25000;
@@ -3819,7 +3842,6 @@
         for (let v = step; v < scaleMax * 0.96; v += step) {
           ticks.push(v);
         }
-        // Keep at most 2–3 clean horizontal grid lines so the chart stays airy
         const visibleTicks = ticks.length > 3 ? [ticks[0], ticks[ticks.length - 1]] : ticks;
 
         let scaleHtml = visibleTicks.map(v => {
@@ -3854,17 +3876,14 @@
         const stockShare = mTotal > 0 ? (b.stockTotal / mTotal) * 100 : 0;
         const emptyBg = mTotal <= 0 ? "background: var(--divider-light);" : "";
         return `
-          <div class="payout-col" data-midx="${idx}"
-               onmouseenter="showPayoutPopover(${idx}, this)"
-               onmouseleave="scheduleHidePopover()"
-               onclick="showPayoutPopover(${idx}, this)">
+          <div class="payout-col" data-midx="${idx}">
             <div class="payout-bar-box">
               <div class="payout-bar-stack" style="height:${totalPct.toFixed(1)}%; ${emptyBg}">
                 <div class="payout-seg-div" style="height:${stockShare.toFixed(1)}%;"></div>
                 <div class="payout-seg-coup" style="height:${bondShare.toFixed(1)}%;"></div>
               </div>
             </div>
-            <div class="payout-month-lbl">${b.shortName}</div>
+            <div class="payout-month-lbl">${escapeHtml(b.shortName)}</div>
           </div>
         `;
       }).join("");
@@ -3890,9 +3909,9 @@
               <div class="pop-item">
                 <div class="pop-item-left">
                   <span class="c-dot" style="background:${dotCol}; flex-shrink:0;"></span>
-                  <span style="color:var(--ink-muted); font-size:11.5px;">${it.dayLabel}</span>
-                  <span class="pop-item-name">${it.name}</span>
-                  ${it.tag ? `<span class="pop-tag">${it.tag}</span>` : ""}
+                  <span style="color:var(--ink-muted); font-size:11.5px;">${escapeHtml(it.dayLabel)}</span>
+                  <span class="pop-item-name">${escapeHtml(it.name)}</span>
+                  ${it.tag ? `<span class="pop-tag">${escapeHtml(it.tag)}</span>` : ""}
                 </div>
                 <span class="pop-item-sum">+${fmtMoney(it.amount)}</span>
               </div>
@@ -3902,7 +3921,7 @@
 
       pop.innerHTML = `
         <div class="pop-head">
-          <span class="pop-title">${b.fullName}</span>
+          <span class="pop-title">${escapeHtml(b.fullName)}</span>
           <span class="pop-total">+${fmtMoney(mTotal)}</span>
         </div>
         <div class="pop-sub-split">
@@ -3914,7 +3933,6 @@
 
       pop.classList.add("visible");
 
-      // Position cleanly above the hovered column within viewport bounds
       if (el) {
         const rect = el.getBoundingClientRect();
         const popW = pop.offsetWidth || 320;
@@ -3945,7 +3963,131 @@
       }, 180);
     }
 
-    (async function bootstrap() {
+    // =========================================================================
+    // EVENT DELEGATION & BOOTSTRAP
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById("btnOpenAdd")?.addEventListener("click", () => openModal(-1));
+      document.getElementById("btnRefresh")?.addEventListener("click", refreshMarketData);
+      document.getElementById("btnTaxToggle")?.addEventListener("click", togglePayoutTax);
+      document.getElementById("btnCloseModal")?.addEventListener("click", closeModal);
+      document.getElementById("btnSavePosition")?.addEventListener("click", savePosition);
+      document.getElementById("btnExportJson")?.addEventListener("click", exportBackup);
+      document.getElementById("btnImportJson")?.addEventListener("click", () => document.getElementById("importFile")?.click());
+      document.getElementById("importFile")?.addEventListener("change", importBackup);
+      document.getElementById("btnClearAll")?.addEventListener("click", clearAllPortfolioData);
+      document.getElementById("btnCancelContribEdit")?.addEventListener("click", cancelEditContributionInModal);
+
+      document.getElementById("fCategory")?.addEventListener("change", syncBoardSelect);
+      document.getElementById("fTicker")?.addEventListener("input", checkExistingTickerHint);
+      document.getElementById("fTicker")?.addEventListener("blur", lookupMoexTickerName);
+      document.getElementById("fQty")?.addEventListener("input", updateAvgPreview);
+      document.getElementById("fAvgPrice")?.addEventListener("input", updateAvgPreview);
+      document.getElementById("fTotalSpendCreate")?.addEventListener("input", syncPriceFromTotalSpend);
+      document.getElementById("fAddQty")?.addEventListener("input", updateAvgPreview);
+      document.getElementById("fAddTotalCost")?.addEventListener("input", updateAvgPreview);
+
+      document.getElementById("searchInput")?.addEventListener("input", () => renderTable(lastRenderedTotalVal));
+
+      document.getElementById("filterPills")?.addEventListener("click", e => {
+        const btn = e.target.closest(".fpill");
+        if (btn && btn.dataset.cat) {
+          setFilter(btn.dataset.cat);
+        }
+      });
+
+      document.getElementById("holdingsHead")?.addEventListener("click", e => {
+        const th = e.target.closest("th[data-sort]");
+        if (th && th.dataset.sort) {
+          sortBy(th.dataset.sort);
+        }
+      });
+
+      document.getElementById("holdingsBody")?.addEventListener("click", e => {
+        const editBtn = e.target.closest("[data-edit-idx]");
+        if (editBtn) {
+          e.stopPropagation();
+          openModal(parseInt(editBtn.dataset.editIdx, 10));
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-idx]");
+        if (delBtn) {
+          e.stopPropagation();
+          removeRow(parseInt(delBtn.dataset.delIdx, 10));
+          return;
+        }
+        const issuerRow = e.target.closest("tr[data-issuer-toggle]");
+        if (issuerRow) {
+          const key = issuerRow.dataset.issuerToggle;
+          expandedIssuers[key] = !expandedIssuers[key];
+          renderTable(lastRenderedTotalVal);
+        }
+      });
+
+      document.getElementById("heroSubLine")?.addEventListener("click", e => {
+        const actEl = e.target.closest("[data-action]");
+        if (!actEl) return;
+        if (actEl.dataset.action === "open-cashflow") openCashflowModal();
+        else if (actEl.dataset.action === "toggle-period") {
+          plPeriod = plPeriod === "all" ? "today" : "all";
+          renderAll();
+        }
+      });
+
+      document.getElementById("pieLegend")?.addEventListener("click", e => {
+        const row = e.target.closest(".pie-leg-row");
+        if (!row) return;
+        if (row.dataset.pieType === "class") selectPieClass(row.dataset.pieVal);
+        else if (row.dataset.pieType === "asset") togglePieAssetSearch(row.dataset.pieVal);
+      });
+
+      document.getElementById("modalBrokerChips")?.addEventListener("click", e => {
+        const chip = e.target.closest("[data-broker-tag]");
+        if (chip) {
+          activeBrokerFilter = chip.dataset.brokerTag;
+          renderModalContribList();
+        }
+      });
+
+      document.getElementById("modalContribList")?.addEventListener("click", e => {
+        const editBtn = e.target.closest("[data-contrib-edit]");
+        if (editBtn) {
+          startEditContributionInModal(editBtn.dataset.contribEdit);
+          return;
+        }
+        const delBtn = e.target.closest("[data-contrib-del]");
+        if (delBtn) {
+          deleteContributionFromModal(delBtn.dataset.contribDel);
+        }
+      });
+
+      const payoutsGrid = document.getElementById("payoutsGrid");
+      payoutsGrid?.addEventListener("mouseover", e => {
+        const col = e.target.closest(".payout-col");
+        if (col) showPayoutPopover(parseInt(col.dataset.midx, 10), col);
+      });
+      payoutsGrid?.addEventListener("mouseout", e => {
+        if (e.target.closest(".payout-col")) scheduleHidePopover();
+      });
+      payoutsGrid?.addEventListener("click", e => {
+        const col = e.target.closest(".payout-col");
+        if (col) showPayoutPopover(parseInt(col.dataset.midx, 10), col);
+      });
+
+      const popover = document.getElementById("payoutPopover");
+      popover?.addEventListener("mouseenter", keepPopoverOpen);
+      popover?.addEventListener("mouseleave", scheduleHidePopover);
+
+      document.getElementById("editModal")?.addEventListener("click", e => {
+        if (e.target.id === "editModal") closeModal();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeModal();
+      });
+    }
+
+    (function bootstrap() {
+      bindEvents();
       const emptyFlag = localStorage.getItem(EMPTY_STATE_KEY) === "1";
       if (!emptyFlag) {
         if (!Array.isArray(holdings) || holdings.length === 0) {
