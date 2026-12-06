@@ -1532,7 +1532,7 @@
 
     function cleanStr(val, maxLen = 100) {
       if (typeof val !== "string") return "";
-      return val.replace(/[ -]/g, "").trim().slice(0, maxLen);
+      return val.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
     }
 
     function cleanPositiveNum(val, fallback = 0, max = 1e13) {
