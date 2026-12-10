@@ -665,17 +665,22 @@
       color: var(--neg);
     }
 
+    body.modal-open {
+      overflow: hidden;
+    }
+
     /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 999;
       padding: 16px;
+      overflow-y: auto;
     }
 
     .modal-bg.open {
@@ -686,16 +691,62 @@
       background: #ffffff;
       border-radius: 18px;
       width: 100%;
-      max-width: 440px;
-      padding: 28px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.14);
+      max-width: 520px;
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
     }
 
-    .modal-box h2 {
-      font-size: 20px;
+    .modal-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--divider-light);
+      background: #ffffff;
+    }
+
+    .modal-header h2 {
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 18px;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .modal-close-x {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-alt);
+      color: var(--ink-sec);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .modal-close-x:hover {
+      background: var(--divider-light);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 24px;
+      min-height: 0;
     }
 
     .field {
@@ -784,10 +835,14 @@
 
 
     .modal-footer {
+      flex-shrink: 0;
       display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 22px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--divider-light);
+      background: #ffffff;
     }
   
     /* Growth Chart Section (40% Left Column) */
@@ -898,6 +953,9 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      max-height: 68px;
+      overflow-y: auto;
+      padding-right: 2px;
       margin-bottom: 10px;
     }
 
@@ -1365,8 +1423,12 @@
 
   <!-- Add / Edit Modal (Unified: Positions + Cash Contributions/Withdrawals) -->
   <div class="modal-bg" id="editModal">
-    <div class="modal-box" style="max-width: 470px;">
-      <h2 id="modalTitle">Новая позиция</h2>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle">Новая позиция</h2>
+        <button type="button" class="modal-close-x" id="btnCloseModalX" title="Закрыть (Esc)" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
       <input type="hidden" id="editIndex" value="-1" />
       <div class="field-grid" id="topCatGrid">
         <div class="field" id="catFieldWrap">
@@ -1421,9 +1483,15 @@
           <label for="fTotalSpendCreate">Или общая затраченная сумма сделки (₽) — авторасчёт цены за 1 шт.</label>
           <input type="number" id="fTotalSpendCreate" step="0.01" min="0" placeholder="Необязательно: если заполнить, цена 1 шт. посчитается сама" />
         </div>
-        <div class="field">
-          <label for="fCurrPrice">Текущая цена / цена продажи (₽ за 1 шт.)</label>
-          <input type="number" id="fCurrPrice" step="0.01" min="0" placeholder="Если пусто — равна цене покупки" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="fCurrPrice">Текущая цена (₽ за 1 шт.)</label>
+            <input type="number" id="fCurrPrice" step="0.01" min="0" placeholder="Если пусто — равна покупке" />
+          </div>
+          <div class="field">
+            <label for="fTradeDate">Дата операции</label>
+            <input type="date" id="fTradeDate" />
+          </div>
         </div>
 
         <!-- Докупка к существующей позиции (при редактировании) -->
@@ -1441,6 +1509,21 @@
               <label for="fAddTotalCost">Затраченная сумма (₽)</label>
               <input type="number" id="fAddTotalCost" step="0.01" min="0" placeholder="Напр. 1808.40" />
             </div>
+          </div>
+        </div>
+
+        <!-- История покупок по выбранному разделу (Облигации / Акции / Золото) -->
+        <div id="assetHistorySection" style="margin-top: 14px;">
+          <input type="hidden" id="mTradeEditId" value="" />
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:600; color:var(--ink-sec);" id="assetHistoryTitle">История операций раздела</span>
+            <button type="button" id="btnCancelTradeEdit" class="mini-link" style="display:none; padding:0; font-size:11.5px;">Отменить правку записи</button>
+          </div>
+          <div class="broker-chips" id="assetHistoryChips"></div>
+          <div class="contrib-list" id="assetHistoryList" style="max-height: 185px; margin: 8px 0 10px;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600;">
+            <span id="assetHistoryTotalLabel">Всего куплено:</span>
+            <span id="assetHistoryTotal">0 ₽</span>
           </div>
         </div>
       </div>
@@ -1476,7 +1559,8 @@
         </div>
       </div>
 
-      <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+      </div>
+      <div class="modal-footer">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-muted); flex-wrap: wrap;">
           <button type="button" class="mini-link" id="btnExportJson" style="font-size: 12.5px; padding: 0;">сохранить данные</button>
           <span>·</span>
@@ -1503,6 +1587,7 @@
     const MAX_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB
     const MAX_HOLDINGS_COUNT = 500;
     const MAX_CONTRIB_COUNT = 2000;
+    const MAX_TRADES_COUNT = 3000;
     const MAX_SNAPSHOTS_COUNT = 5000;
 
     function escapeHtml(val) {
@@ -1630,6 +1715,41 @@
       };
     }
 
+    function sanitizeTrade(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const category = ALLOWED_CATEGORIES.has(raw.category) ? raw.category : "Облигации";
+      const defaultBoard = category === "Акции" ? "TQBR" : (category === "Золото" ? "GOLD" : "TQCB");
+      const board = ALLOWED_BOARDS.has(raw.board) ? raw.board : defaultBoard;
+      const ticker = cleanStr(raw.ticker, 24).toUpperCase().replace(/[^A-Z0-9._-]/g, "");
+      const rawName = cleanStr(raw.name, 100);
+      const name = formatReadableSecurityName(ticker, rawName);
+      if (!ticker && !name) return null;
+
+      const qty = cleanPositiveNum(raw.qty, 0);
+      const price = cleanPositiveNum(raw.price, 0);
+      const totalRaw = cleanPositiveNum(raw.total, -1);
+      const total = totalRaw > 0 ? Number(totalRaw.toFixed(2)) : Number((qty * price).toFixed(2));
+      if (qty <= 0 || total <= 0) return null;
+
+      const date = isValidIsoDate(raw.date) ? raw.date : "2026-11-12";
+      const idNum = Number(raw.id);
+      const issuer = cleanStr(raw.issuer, 100) || inferIssuer({ ticker, name: name || ticker, category });
+
+      return {
+        id: Number.isFinite(idNum) && idNum > 0 ? idNum : Date.now() + Math.floor(Math.random() * 100000),
+        date,
+        category,
+        board,
+        ticker,
+        name: name || ticker,
+        issuer,
+        qty,
+        price: price > 0 ? Number(price.toFixed(4)) : Number((total / qty).toFixed(4)),
+        total,
+        note: cleanStr(raw.note, 60) || "Покупка"
+      };
+    }
+
     // =========================================================================
     // DEFAULT DATA & STATE
     // =========================================================================
@@ -1676,6 +1796,7 @@
 
     const STORAGE_KEY = "gsheets_portfolio_v11";
     const CONTRIB_KEY = "gsheets_contributions_v1";
+    const TRADE_HISTORY_KEY = "gsheets_trades_v1";
     const HISTORY_KEY = "gsheets_history_v1";
     const EMPTY_STATE_KEY = "gsheets_empty_state_v1";
     const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v3";
@@ -1750,6 +1871,8 @@
     const isExplicitlyEmpty = localStorage.getItem(EMPTY_STATE_KEY) === "1";
     const storedHoldings = safeJsonParse(localStorage.getItem(STORAGE_KEY), null);
     const storedContributions = safeJsonParse(localStorage.getItem(CONTRIB_KEY), null);
+    const rawTradesStr = localStorage.getItem(TRADE_HISTORY_KEY);
+    const storedTrades = safeJsonParse(rawTradesStr, null);
     const storedSnapshots = safeJsonParse(localStorage.getItem(HISTORY_KEY), []);
 
     let holdings = isExplicitlyEmpty
@@ -1763,6 +1886,12 @@
     let historySnapshots = Array.isArray(storedSnapshots)
       ? storedSnapshots.map(sanitizeSnapshot).filter(Boolean)
       : [];
+
+    let tradeHistory = Array.isArray(storedTrades)
+      ? storedTrades.map(sanitizeTrade).filter(Boolean)
+      : [];
+
+    let activeAssetHistoryFilter = "Все";
 
     let moexBondSpecs = safeJsonParse(localStorage.getItem(MOEX_SPECS_KEY), {});
     if (!moexBondSpecs || typeof moexBondSpecs !== "object" || Array.isArray(moexBondSpecs)) {
@@ -1826,6 +1955,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
         localStorage.setItem(CONTRIB_KEY, JSON.stringify(contributions));
+        localStorage.setItem(TRADE_HISTORY_KEY, JSON.stringify(tradeHistory));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historySnapshots));
       } catch (e) {
         const status = document.getElementById("syncStatus");
@@ -2608,6 +2738,168 @@
       renderAll();
     }
 
+    function seedTradesFromHoldingsIfNeeded() {
+      if (tradeHistory.length > 0 || isExplicitlyEmpty || holdings.length === 0) return;
+      const baseTs = Date.now() - holdings.length * 1000;
+      tradeHistory = holdings.map((h, i) => {
+        const total = h.investedExact !== undefined ? h.investedExact : Number((h.qty * h.avgPrice).toFixed(2));
+        return sanitizeTrade({
+          id: baseTs + i,
+          date: "2026-11-12",
+          category: h.category,
+          board: h.board,
+          ticker: h.ticker,
+          name: h.name,
+          issuer: inferIssuer(h),
+          qty: h.qty,
+          price: h.avgPrice,
+          total,
+          note: "Покупка"
+        });
+      }).filter(Boolean);
+      persist();
+    }
+
+    function startEditTradeInModal(id) {
+      const tr = tradeHistory.find(t => String(t.id) === String(id));
+      if (!tr) return;
+      document.getElementById("mTradeEditId").value = String(tr.id);
+      document.getElementById("fTicker").value = tr.ticker;
+      document.getElementById("fName").value = tr.name;
+      document.getElementById("fIssuer").value = tr.issuer;
+      document.getElementById("fBoard").value = tr.board;
+      document.getElementById("fQty").value = tr.qty;
+      document.getElementById("fAvgPrice").value = tr.price;
+      document.getElementById("fTradeDate").value = tr.date;
+      if (document.getElementById("fTotalSpendCreate")) {
+        document.getElementById("fTotalSpendCreate").value = tr.total;
+      }
+      const totalSpendWrap = document.getElementById("totalSpendCreateWrap");
+      if (totalSpendWrap) totalSpendWrap.style.display = "block";
+      const cancelBtn = document.getElementById("btnCancelTradeEdit");
+      if (cancelBtn) cancelBtn.style.display = "inline-block";
+      document.getElementById("modalTitle").textContent = "Редактировать запись в истории";
+    }
+
+    function cancelEditTradeInModal() {
+      const editTradeEl = document.getElementById("mTradeEditId");
+      if (editTradeEl) editTradeEl.value = "";
+      const cancelBtn = document.getElementById("btnCancelTradeEdit");
+      if (cancelBtn) cancelBtn.style.display = "none";
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      if (idx >= 0 && holdings[idx]) {
+        const item = holdings[idx];
+        document.getElementById("modalTitle").textContent = "Редактировать позицию";
+        document.getElementById("fTicker").value = item.ticker;
+        document.getElementById("fName").value = item.name;
+        document.getElementById("fIssuer").value = inferIssuer(item);
+        document.getElementById("fBoard").value = item.board;
+        document.getElementById("fQty").value = item.qty;
+        document.getElementById("fAvgPrice").value = item.avgPrice;
+        document.getElementById("fTradeDate").value = getTodayIso();
+        const totalSpendWrap = document.getElementById("totalSpendCreateWrap");
+        if (totalSpendWrap) totalSpendWrap.style.display = "none";
+      } else {
+        document.getElementById("modalTitle").textContent = "Добавить позицию";
+        document.getElementById("fTradeDate").value = getTodayIso();
+      }
+    }
+
+    function deleteTradeFromModal(id) {
+      if (String(document.getElementById("mTradeEditId")?.value) === String(id)) {
+        cancelEditTradeInModal();
+      }
+      tradeHistory = tradeHistory.filter(t => String(t.id) !== String(id));
+      persist();
+      renderAssetHistoryList();
+    }
+
+    function renderAssetHistoryList() {
+      seedTradesFromHoldingsIfNeeded();
+      const listEl = document.getElementById("assetHistoryList");
+      const chipsEl = document.getElementById("assetHistoryChips");
+      const titleEl = document.getElementById("assetHistoryTitle");
+      if (!listEl) return;
+
+      const cat = document.getElementById("fCategory")?.value || "Облигации";
+      if (!ALLOWED_CATEGORIES.has(cat)) return;
+
+      if (titleEl) {
+        titleEl.textContent = `История операций · ${cat}`;
+      }
+
+      const catTrades = tradeHistory
+        .filter(t => t.category === cat)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
+
+      let running = 0;
+      const withCum = catTrades.map(t => {
+        running += Number(t.total) || 0;
+        const groupLabel = t.issuer || inferIssuer(t);
+        return { ...t, groupLabel, cumulative: running };
+      });
+
+      const byGroup = Object.create(null);
+      withCum.forEach(t => {
+        byGroup[t.groupLabel] = (byGroup[t.groupLabel] || 0) + (Number(t.total) || 0);
+      });
+
+      const tags = ["Все", ...Object.keys(byGroup).sort((a, b) => byGroup[b] - byGroup[a])];
+      if (!tags.includes(activeAssetHistoryFilter)) activeAssetHistoryFilter = "Все";
+
+      if (chipsEl) {
+        chipsEl.innerHTML = tags.map(tag => {
+          const sumTxt = tag === "Все" ? "" : ` · ${fmtMoney(byGroup[tag])}`;
+          const cls = tag === activeAssetHistoryFilter ? "bchip active" : "bchip";
+          return `<button type="button" class="${cls}" data-asset-hist-tag="${escapeHtml(tag)}">${escapeHtml(tag)}${sumTxt}</button>`;
+        }).join("");
+      }
+
+      const filtered = activeAssetHistoryFilter === "Все"
+        ? withCum
+        : withCum.filter(t => t.groupLabel === activeAssetHistoryFilter);
+
+      const desc = [...filtered].reverse();
+      listEl.innerHTML = desc.length ? desc.map(t => {
+        const qtyStr = fmtDecimal(t.qty, t.qty % 1 === 0 ? 0 : 2);
+        const priceStr = fmtDecimal(t.price, 2);
+        const metaParts = [formatShortDate(t.date)];
+        if (t.ticker) metaParts.push(t.ticker);
+        metaParts.push(`${qtyStr} шт. × ${priceStr} ₽`);
+        if (t.note && t.note !== "Покупка") metaParts.push(t.note);
+
+        return `
+          <div class="contrib-row">
+            <div class="contrib-meta">
+              <span class="contrib-note">${escapeHtml(t.name)}</span>
+              <span class="contrib-date">${escapeHtml(metaParts.join(" · "))}</span>
+            </div>
+            <div class="contrib-right">
+              <div class="contrib-sum-col">
+                <strong class="pos">${fmtDecimal(t.total, 2)} ₽</strong>
+                <span class="contrib-cum">итого ${fmtMoney(t.cumulative)}</span>
+              </div>
+              <button type="button" class="mini-link" data-trade-edit="${escapeHtml(t.id)}" title="Редактировать запись">Изм.</button>
+              <button type="button" class="mini-del" data-trade-del="${escapeHtml(t.id)}" title="Удалить из истории">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="padding:14px 4px; font-size:12.5px; color:var(--ink-muted);">В разделе «${escapeHtml(cat)}» операций пока нет</div>`;
+
+      const catTotal = withCum.reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const totLbl = document.getElementById("assetHistoryTotalLabel");
+      const totEl = document.getElementById("assetHistoryTotal");
+      if (totLbl) {
+        totLbl.textContent = activeAssetHistoryFilter === "Все"
+          ? `Всего куплено (${cat}):`
+          : `Куплено (${activeAssetHistoryFilter}):`;
+      }
+      if (totEl) {
+        const displaySum = activeAssetHistoryFilter === "Все" ? catTotal : (byGroup[activeAssetHistoryFilter] || 0);
+        totEl.textContent = fmtDecimal(displaySum, 2) + " ₽";
+      }
+    }
+
     function syncPriceFromTotalSpend() {
       const qty = parseFloat(document.getElementById("fQty").value);
       const totalSpend = parseFloat(document.getElementById("fTotalSpendCreate").value);
@@ -2711,6 +3003,9 @@
       document.getElementById("fAddQty").value = "";
       document.getElementById("fAddTotalCost").value = "";
       document.getElementById("fTotalSpendCreate").value = "";
+      document.getElementById("fTradeDate").value = getTodayIso();
+      if (document.getElementById("mTradeEditId")) document.getElementById("mTradeEditId").value = "";
+      if (document.getElementById("btnCancelTradeEdit")) document.getElementById("btnCancelTradeEdit").style.display = "none";
       if (document.getElementById("avgPreviewBadge")) document.getElementById("avgPreviewBadge").textContent = "";
       if (banner) banner.style.display = "none";
 
@@ -2725,11 +3020,12 @@
         document.getElementById("fQty").value = item.qty;
         document.getElementById("fAvgPrice").value = item.avgPrice;
         document.getElementById("fCurrPrice").value = item.currPrice;
+        activeAssetHistoryFilter = inferIssuer(item);
         if (buyMoreBox) buyMoreBox.style.display = "block";
         if (totalSpendWrap) totalSpendWrap.style.display = "none";
       } else {
         document.getElementById("modalTitle").textContent = "Добавить позицию";
-        catSelect.value = "Облигации";
+        catSelect.value = (activeFilter && ALLOWED_CATEGORIES.has(activeFilter)) ? activeFilter : "Облигации";
         document.getElementById("fBoard").value = "TQCB";
         document.getElementById("fTicker").value = "";
         document.getElementById("fName").value = "";
@@ -2741,16 +3037,21 @@
         document.getElementById("mContribDate").value = getTodayIso();
         document.getElementById("mContribAmount").value = "";
         document.getElementById("mContribNote").value = "";
+        activeAssetHistoryFilter = "Все";
         if (document.getElementById("btnCancelContribEdit")) document.getElementById("btnCancelContribEdit").style.display = "none";
         if (buyMoreBox) buyMoreBox.style.display = "none";
         if (totalSpendWrap) totalSpendWrap.style.display = "block";
       }
       syncBoardSelect();
+      document.body.classList.add("modal-open");
       document.getElementById("editModal").classList.add("open");
+      const mb = document.getElementById("modalBody");
+      if (mb) mb.scrollTop = 0;
     }
 
     function closeModal() {
       document.getElementById("editModal").classList.remove("open");
+      document.body.classList.remove("modal-open");
     }
 
     function syncBoardSelect() {
@@ -2771,12 +3072,17 @@
         renderModalContribList();
       } else {
         const idx = parseInt(document.getElementById("editIndex").value, 10);
+        if (document.getElementById("mTradeEditId")?.value) {
+          cancelEditTradeInModal();
+        }
         document.getElementById("modalTitle").textContent = idx >= 0 ? "Редактировать позицию" : "Добавить позицию";
         if (idx < 0) {
+          activeAssetHistoryFilter = "Все";
           if (c === "Облигации") b.value = "TQCB";
           else if (c === "Акции") b.value = "TQBR";
           else b.value = "GOLD";
         }
+        renderAssetHistoryList();
       }
     }
 
@@ -2936,6 +3242,35 @@
       const name = formatReadableSecurityName(rawTicker, rawName);
       const rawIssuer = cleanStr(document.getElementById("fIssuer")?.value, 100);
       const issuer = rawIssuer || inferIssuer({ ticker, name, category });
+      const tradeDateRaw = document.getElementById("fTradeDate")?.value || "";
+      const tradeDate = isValidIsoDate(tradeDateRaw) ? tradeDateRaw : getTodayIso();
+      const editTradeId = document.getElementById("mTradeEditId")?.value || "";
+
+      if (editTradeId) {
+        const trIdx = tradeHistory.findIndex(t => String(t.id) === String(editTradeId));
+        if (trIdx >= 0) {
+          const editedTotal = (Number.isFinite(totalSpendCreate) && totalSpendCreate > 0)
+            ? Number(totalSpendCreate.toFixed(2))
+            : Number((qty * avgPrice).toFixed(2));
+          const editedPrice = Number((editedTotal / qty).toFixed(4));
+          tradeHistory[trIdx] = {
+            ...tradeHistory[trIdx],
+            date: tradeDate,
+            category,
+            board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
+            ticker,
+            name,
+            issuer,
+            qty,
+            price: editedPrice,
+            total: editedTotal
+          };
+        }
+        cancelEditTradeInModal();
+        persist();
+        renderAssetHistoryList();
+        return;
+      }
 
       if (idx >= 0 && holdings[idx]) {
         const orig = holdings[idx];
@@ -2964,6 +3299,20 @@
           finalQty = qty + addQty;
           finalInvested = Number((prevInvested + addTotalCost).toFixed(2));
           finalAvgPrice = Number((finalInvested / finalQty).toFixed(4));
+
+          tradeHistory.push({
+            id: Date.now(),
+            date: tradeDate,
+            category,
+            board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
+            ticker,
+            name,
+            issuer,
+            qty: addQty,
+            price: Number((addTotalCost / addQty).toFixed(4)),
+            total: Number(addTotalCost.toFixed(2)),
+            note: "Докупка"
+          });
         } else {
           finalInvested = Number((qty * avgPrice).toFixed(2));
         }
@@ -2996,6 +3345,7 @@
         const addedInvested = (Number.isFinite(totalSpendCreate) && totalSpendCreate > 0)
           ? Number(totalSpendCreate.toFixed(2))
           : Number((qty * avgPrice).toFixed(2));
+        const unitTradePrice = Number((addedInvested / qty).toFixed(4));
 
         if (existingIdx >= 0) {
           const ex = holdings[existingIdx];
@@ -3027,10 +3377,25 @@
             faceValue: category === "Облигации" ? 1000 : undefined
           });
         }
+
+        tradeHistory.push({
+          id: Date.now(),
+          date: tradeDate,
+          category,
+          board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
+          ticker,
+          name,
+          issuer,
+          qty,
+          price: unitTradePrice,
+          total: addedInvested,
+          note: existingIdx >= 0 ? "Докупка" : "Покупка"
+        });
       }
 
       localStorage.removeItem(EMPTY_STATE_KEY);
       ensureIssuersPopulated();
+      seedTradesFromHoldingsIfNeeded();
       persist();
       renderAll();
       closeModal();
@@ -3421,6 +3786,7 @@
         exportedAt: new Date().toISOString(),
         holdings,
         contributions,
+        tradeHistory,
         historySnapshots
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -3438,6 +3804,7 @@
 
       holdings = [];
       contributions = [];
+      tradeHistory = [];
       historySnapshots = [];
       expandedIssuers = {};
       payoutsCache = { updatedAt: 0, bonds: {}, dividends: {} };
@@ -3446,6 +3813,7 @@
       localStorage.setItem(EMPTY_STATE_KEY, "1");
       localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
       localStorage.setItem(CONTRIB_KEY, JSON.stringify([]));
+      localStorage.setItem(TRADE_HISTORY_KEY, JSON.stringify([]));
       localStorage.setItem(HISTORY_KEY, JSON.stringify([]));
       localStorage.removeItem(PAYOUTS_CACHE_KEY);
       localStorage.removeItem(MOEX_SPECS_KEY);
@@ -3477,8 +3845,9 @@
 
         const hasHoldings = Array.isArray(data.holdings);
         const hasContribs = Array.isArray(data.contributions);
+        const hasTrades = Array.isArray(data.tradeHistory);
         const hasSnapshots = Array.isArray(data.historySnapshots);
-        if (!hasHoldings && !hasContribs && !hasSnapshots) {
+        if (!hasHoldings && !hasContribs && !hasTrades && !hasSnapshots) {
           alert("Файл не содержит корректных разделов портфеля.");
           return;
         }
@@ -3489,6 +3858,23 @@
         }
         if (hasContribs) {
           contributions = data.contributions.slice(0, MAX_CONTRIB_COUNT).map(sanitizeContribution).filter(Boolean);
+        }
+        if (hasTrades) {
+          tradeHistory = data.tradeHistory.slice(0, MAX_TRADES_COUNT).map(sanitizeTrade).filter(Boolean);
+        } else if (hasHoldings) {
+          tradeHistory = holdings.map((h, i) => sanitizeTrade({
+            id: Date.now() + i,
+            date: getTodayIso(),
+            category: h.category,
+            board: h.board,
+            ticker: h.ticker,
+            name: h.name,
+            issuer: inferIssuer(h),
+            qty: h.qty,
+            price: h.avgPrice,
+            total: h.investedExact,
+            note: "Покупка"
+          })).filter(Boolean);
         }
         if (hasSnapshots) {
           historySnapshots = data.historySnapshots.slice(0, MAX_SNAPSHOTS_COUNT).map(sanitizeSnapshot).filter(Boolean);
@@ -3971,12 +4357,34 @@
       document.getElementById("btnRefresh")?.addEventListener("click", refreshMarketData);
       document.getElementById("btnTaxToggle")?.addEventListener("click", togglePayoutTax);
       document.getElementById("btnCloseModal")?.addEventListener("click", closeModal);
+      document.getElementById("btnCloseModalX")?.addEventListener("click", closeModal);
       document.getElementById("btnSavePosition")?.addEventListener("click", savePosition);
       document.getElementById("btnExportJson")?.addEventListener("click", exportBackup);
       document.getElementById("btnImportJson")?.addEventListener("click", () => document.getElementById("importFile")?.click());
       document.getElementById("importFile")?.addEventListener("change", importBackup);
       document.getElementById("btnClearAll")?.addEventListener("click", clearAllPortfolioData);
       document.getElementById("btnCancelContribEdit")?.addEventListener("click", cancelEditContributionInModal);
+      document.getElementById("btnCancelTradeEdit")?.addEventListener("click", cancelEditTradeInModal);
+
+      document.getElementById("assetHistoryChips")?.addEventListener("click", e => {
+        const chip = e.target.closest("[data-asset-hist-tag]");
+        if (chip) {
+          activeAssetHistoryFilter = chip.dataset.assetHistTag;
+          renderAssetHistoryList();
+        }
+      });
+
+      document.getElementById("assetHistoryList")?.addEventListener("click", e => {
+        const editBtn = e.target.closest("[data-trade-edit]");
+        if (editBtn) {
+          startEditTradeInModal(editBtn.dataset.tradeEdit);
+          return;
+        }
+        const delBtn = e.target.closest("[data-trade-del]");
+        if (delBtn) {
+          deleteTradeFromModal(delBtn.dataset.tradeDel);
+        }
+      });
 
       document.getElementById("fCategory")?.addEventListener("change", syncBoardSelect);
       document.getElementById("fTicker")?.addEventListener("input", checkExistingTickerHint);
@@ -4103,6 +4511,7 @@
         contributions = Array.isArray(contributions) ? contributions : [];
       }
       ensureIssuersPopulated();
+      seedTradesFromHoldingsIfNeeded();
       persist();
       renderAll();
       if (holdings.length > 0) {
