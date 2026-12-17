@@ -3909,7 +3909,7 @@
 
     const FALLBACK_DIVIDENDS = {
       "LKOH":  [
-        { month: 12, day: 23, dps: 535.0, date: "2026-12-23", recordDate: "2026-12-09" },
+        { month: 12, day: 16, dps: 535.0, date: "2026-12-16", recordDate: "2026-12-09", paid: true },
         { month: 6, day: 17, dps: 540.0 }
       ],
       "SBERP": [{ month: 7, day: 20, dps: 36.2 }],
@@ -3924,7 +3924,7 @@
       "GMKN":  [{ month: 6, day: 15, dps: 3.63 }, { month: 10, day: 15, dps: 1.59 }],
       "CHMF":  [],
       "T":     [
-        { month: 12, day: 28, dps: 4.8, date: "2026-12-28", recordDate: "2026-12-14" },
+        { month: 12, day: 28, dps: 4.8, date: "2026-12-28", recordDate: "2026-12-14", paid: false },
         { month: 5, day: 25, dps: 4.9 },
         { month: 8, day: 24, dps: 5.3 },
         { month: 10, day: 26, dps: 5.7 }
@@ -3934,6 +3934,41 @@
       "OZON":  [],
       "OZPH":  [{ month: 1, day: 20, dps: 0.51 }, { month: 6, day: 20, dps: 0.55 }, { month: 7, day: 20, dps: 0.57 }, { month: 10, day: 20, dps: 0.58 }]
     };
+
+    function addDaysIso(isoDate, days) {
+      if (!isValidIsoDate(isoDate)) return isoDate;
+      const d = new Date(isoDate + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function fetchStockDividendsMoex(ticker) {
+      const safeTicker = ticker.replace(/[^A-Z0-9._-]/g, "");
+      if (!safeTicker) return null;
+      const targetUrl = `https://iss.moex.com/iss/securities/${encodeURIComponent(safeTicker)}/dividends.json?iss.meta=off`;
+      const json = await fetchWithTimeout(targetUrl, 7000);
+      if (!json?.dividends?.data) return null;
+      const cols = json.dividends.columns || [];
+      const idxDate = cols.indexOf("registryclosedate");
+      const idxVal = cols.indexOf("value");
+      const idxCur = cols.indexOf("currencyid");
+      if (idxDate < 0 || idxVal < 0) return null;
+
+      const list = [];
+      for (const r of json.dividends.data) {
+        const recDate = r[idxDate];
+        const val = Number(r[idxVal]);
+        const cur = idxCur >= 0 ? String(r[idxCur] || "RUB").toUpperCase() : "RUB";
+        if (!isValidIsoDate(recDate) || !Number.isFinite(val) || val <= 0) continue;
+        if (cur !== "RUB" && cur !== "SUR" && cur !== "") continue;
+        list.push({
+          recordDate: recDate,
+          dps: val,
+          payDate: addDaysIso(recDate, 14)
+        });
+      }
+      return list;
+    }
 
     const MONTH_NAMES_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
     const MONTH_NAMES_FULL = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
@@ -4050,26 +4085,38 @@
 
     async function syncPayoutsData(force = false) {
       const now = Date.now();
-      const cacheFresh = !force && (now - (payoutsCache.updatedAt || 0) < 12 * 3600 * 1000) && Object.keys(payoutsCache.bonds || {}).length > 0;
+      const cacheFresh = !force && (now - (payoutsCache.updatedAt || 0) < 12 * 3600 * 1000)
+        && Object.keys(payoutsCache.bonds || {}).length > 0
+        && Object.keys(payoutsCache.dividends || {}).length > 0;
       if (cacheFresh) {
         renderPayoutsBlock();
         return;
       }
 
       const bondTickers = holdings.filter(h => h.category === "Облигации" && h.ticker).map(h => h.ticker);
+      const stockTickers = holdings.filter(h => h.category === "Акции" && h.ticker).map(h => h.ticker);
       const newBonds = { ...(payoutsCache.bonds || {}) };
+      const newDividends = { ...(payoutsCache.dividends || {}) };
 
-      await Promise.all(bondTickers.map(async t => {
-        const schedule = await fetchBondCouponsMoex(t);
-        if (schedule && schedule.length > 0) {
-          newBonds[t] = schedule;
-        }
-      }));
+      await Promise.all([
+        ...bondTickers.map(async t => {
+          const schedule = await fetchBondCouponsMoex(t);
+          if (schedule && schedule.length > 0) {
+            newBonds[t] = schedule;
+          }
+        }),
+        ...stockTickers.map(async t => {
+          const divs = await fetchStockDividendsMoex(t);
+          if (Array.isArray(divs) && divs.length > 0) {
+            newDividends[t] = divs;
+          }
+        })
+      ]);
 
       payoutsCache = {
         updatedAt: now,
         bonds: newBonds,
-        dividends: {}
+        dividends: newDividends
       };
       try {
         localStorage.setItem(PAYOUTS_CACHE_KEY, JSON.stringify(payoutsCache));
@@ -4184,10 +4231,53 @@
             });
           }
         } else if (h.category === "Акции" && h.ticker) {
-          const divList = FALLBACK_DIVIDENDS[h.ticker] || [];
-          divList.forEach(dv => {
-            const target = buckets.find(b => (b.monthIdx + 1) === dv.month);
+          const fbList = FALLBACK_DIVIDENDS[h.ticker] || [];
+          const liveList = Array.isArray(payoutsCache.dividends?.[h.ticker]) ? payoutsCache.dividends[h.ticker] : [];
+          const usedMonths = new Set();
+
+          // 1) Сначала учитываем живые данные MOEX (если есть объявленные или недавние отсечки)
+          liveList.forEach(lv => {
+            if (!lv.recordDate || !isValidIsoDate(lv.recordDate)) return;
+            const recYm = lv.recordDate.slice(0, 7);
+            const matchedFb = fbList.find(f =>
+              (f.recordDate && f.recordDate === lv.recordDate) ||
+              (f.date && f.date.slice(0, 7) === recYm)
+            );
+            const payDate = (matchedFb && matchedFb.date && isValidIsoDate(matchedFb.date))
+              ? matchedFb.date
+              : (lv.payDate || addDaysIso(lv.recordDate, 14));
+            const payYm = payDate.slice(0, 7);
+            const target = bucketByYm[payYm];
             if (!target) return;
+
+            // Помечаем месяц как уже обработанный данными MOEX, чтобы не было дубля с fallback
+            usedMonths.add(payYm);
+            if (matchedFb && matchedFb.paid === true) return;
+            if (payDate < todayIso) return;
+
+            const dps = Number(lv.dps) || (matchedFb ? matchedFb.dps : 0);
+            const sum = dps * h.qty * taxFactor;
+            if (sum <= 0) return;
+            target.stockTotal += sum;
+
+            const isPaidTransit = lv.recordDate <= todayIso;
+            target.items.push({
+              date: payDate,
+              dayLabel: formatShortDate(payDate).slice(0, 5),
+              name: h.name,
+              type: "stock",
+              tag: isPaidTransit ? "выплата в пути" : "утверждён",
+              amount: sum
+            });
+          });
+
+          // 2) Дополняем прогнозными выплатами из FALLBACK_DIVIDENDS для остальных месяцев
+          fbList.forEach(dv => {
+            const target = buckets.find(b => (b.monthIdx + 1) === dv.month);
+            if (!target || usedMonths.has(target.ym)) return;
+
+            // Если выплата явно отмечена как уже выплаченная — пропускаем
+            if (dv.paid === true && dv.date && dv.date.slice(0, 7) === target.ym) return;
 
             const dayNum = Number.isInteger(dv.day) && dv.day >= 1 && dv.day <= 31 ? dv.day : 15;
             const targetDate = (dv.date && isValidIsoDate(dv.date) && dv.date.slice(0, 7) === target.ym)
