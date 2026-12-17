@@ -1802,6 +1802,7 @@
     const PAYOUTS_CACHE_KEY = "gsheets_payouts_cache_v3";
     const MOEX_SPECS_KEY = "gsheets_moex_bond_specs_v1";
     const CB_RATE_KEY = "gsheets_cb_rate_v1";
+    const PAID_DIVS_KEY = "gsheets_paid_divs_v1";
 
     const ISSUER_RULES = [
       { test: /^(SU26|SU29|SU25|ОФЗ)/i, issuer: "Минфин России (ОФЗ)" },
@@ -1904,6 +1905,10 @@
     }
 
     let cbKeyRate = parseFloat(localStorage.getItem(CB_RATE_KEY)) || 16.5;
+    let paidDividends = safeJsonParse(localStorage.getItem(PAID_DIVS_KEY), {});
+    if (!paidDividends || typeof paidDividends !== "object" || Array.isArray(paidDividends)) {
+      paidDividends = {};
+    }
     let activeFilter = "all";
     let plPeriod = "today";
     let expandedIssuers = {};
@@ -3908,24 +3913,46 @@
     };
 
     const FALLBACK_DIVIDENDS = {
-      "LKOH":  [{ month: 12, dps: 514.0 }, { month: 6, dps: 540.0 }],
-      "SBERP": [{ month: 7, dps: 36.2 }],
-      "NVTK":  [{ month: 4, dps: 46.5 }, { month: 10, dps: 38.0 }],
-      "TRNFP": [{ month: 7, dps: 177.0 }],
-      "X5":    [{ month: 7, dps: 350.0 }],
+      "LKOH":  [
+        { month: 12, day: 23, dps: 535.0, date: "2026-12-23", recordDate: "2026-12-09" },
+        { month: 6, day: 17, dps: 540.0 }
+      ],
+      "SBERP": [{ month: 7, day: 20, dps: 36.2 }],
+      "NVTK":  [{ month: 4, day: 15, dps: 46.5 }, { month: 10, day: 15, dps: 38.0 }],
+      "TRNFP": [{ month: 7, day: 20, dps: 177.0 }],
+      "X5":    [{ month: 7, day: 20, dps: 350.0 }],
       "MGNT":  [],
-      "BELU":  [{ month: 5, dps: 20.0 }, { month: 10, dps: 10.0 }],
-      "NMTP":  [{ month: 7, dps: 0.85 }],
+      "BELU":  [{ month: 5, day: 15, dps: 20.0 }, { month: 10, day: 15, dps: 10.0 }],
+      "NMTP":  [{ month: 7, day: 20, dps: 0.85 }],
       "PLZL":  [],
       "NLMK":  [],
-      "GMKN":  [{ month: 6, dps: 3.63 }, { month: 10, dps: 1.59 }],
+      "GMKN":  [{ month: 6, day: 15, dps: 3.63 }, { month: 10, day: 15, dps: 1.59 }],
       "CHMF":  [],
-      "T":     [{ month: 12, dps: 4.8 }, { month: 5, dps: 4.9 }, { month: 8, dps: 5.3 }, { month: 10, dps: 5.7 }],
-      "MOEX":  [{ month: 5, dps: 20.0 }],
-      "YDEX":  [{ month: 4, dps: 80.0 }, { month: 10, dps: 80.0 }],
+      "T":     [
+        { month: 12, day: 28, dps: 4.8, date: "2026-12-28", recordDate: "2026-12-14" },
+        { month: 5, day: 25, dps: 4.9 },
+        { month: 8, day: 24, dps: 5.3 },
+        { month: 10, day: 26, dps: 5.7 }
+      ],
+      "MOEX":  [{ month: 5, day: 20, dps: 20.0 }],
+      "YDEX":  [{ month: 4, day: 20, dps: 80.0 }, { month: 10, day: 20, dps: 80.0 }],
       "OZON":  [],
-      "OZPH":  [{ month: 1, dps: 0.51 }, { month: 6, dps: 0.55 }, { month: 7, dps: 0.57 }, { month: 10, dps: 0.58 }]
+      "OZPH":  [{ month: 1, day: 20, dps: 0.51 }, { month: 6, day: 20, dps: 0.55 }, { month: 7, day: 20, dps: 0.57 }, { month: 10, day: 20, dps: 0.58 }]
     };
+
+    function markDividendPaid(divKey) {
+      if (!divKey) return;
+      paidDividends[divKey] = true;
+      try {
+        localStorage.setItem(PAID_DIVS_KEY, JSON.stringify(paidDividends));
+      } catch (e) {}
+      renderPayoutsBlock();
+      const pop = document.getElementById("payoutPopover");
+      const activeCol = document.querySelector(".payout-col.active");
+      if (pop && pop.classList.contains("visible") && activeCol) {
+        showPayoutPopover(parseInt(activeCol.dataset.midx, 10), activeCol);
+      }
+    }
 
     const MONTH_NAMES_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
     const MONTH_NAMES_FULL = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
@@ -4180,16 +4207,38 @@
           divList.forEach(dv => {
             const target = buckets.find(b => (b.monthIdx + 1) === dv.month);
             if (!target) return;
+
+            const dayNum = Number.isInteger(dv.day) && dv.day >= 1 && dv.day <= 31 ? dv.day : 15;
+            const targetDate = (dv.date && isValidIsoDate(dv.date) && dv.date.slice(0, 7) === target.ym)
+              ? dv.date
+              : `${target.ym}-${String(dayNum).padStart(2, "0")}`;
+
+            // Если дата выплаты уже прошла относительно todayIso — скрываем из текущего прогноза
+            if (targetDate < todayIso) return;
+
+            // Если пользователь вручную отметил выплату как полученную — тоже скрываем
+            const divKey = `${h.ticker}:${target.ym}`;
+            if (paidDividends[divKey]) return;
+
             const sum = dv.dps * h.qty * taxFactor;
             if (sum <= 0) return;
             target.stockTotal += sum;
-            const dayStr = dv.date ? formatShortDate(dv.date).slice(0, 5) : `~15.${String(dv.month).padStart(2, "0")}`;
+
+            const hasExactDate = dv.date && isValidIsoDate(dv.date) && dv.date.slice(0, 7) === target.ym;
+            const dayStr = hasExactDate
+              ? formatShortDate(targetDate).slice(0, 5)
+              : `~${String(dayNum).padStart(2, "0")}.${String(dv.month).padStart(2, "0")}`;
+            const tag = (dv.recordDate && isValidIsoDate(dv.recordDate) && dv.recordDate <= todayIso)
+              ? "выплата в пути"
+              : "прогноз";
+
             target.items.push({
-              date: dv.date || `${target.ym}-15`,
+              date: targetDate,
               dayLabel: dayStr,
               name: h.name,
               type: "stock",
-              tag: "прогноз",
+              tag,
+              divKey,
               amount: sum
             });
           });
@@ -4299,7 +4348,10 @@
                   <span class="pop-item-name">${escapeHtml(it.name)}</span>
                   ${it.tag ? `<span class="pop-tag">${escapeHtml(it.tag)}</span>` : ""}
                 </div>
-                <span class="pop-item-sum">+${fmtMoney(it.amount)}</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <span class="pop-item-sum">+${fmtMoney(it.amount)}</span>
+                  ${it.divKey ? `<button type="button" class="mini-del" data-div-paid="${escapeHtml(it.divKey)}" title="Отметить как выплаченные и убрать из прогноза" style="font-size:11px;padding:0 2px;">✓</button>` : ""}
+                </div>
               </div>
             `;
           }).join("")
@@ -4485,6 +4537,12 @@
       const popover = document.getElementById("payoutPopover");
       popover?.addEventListener("mouseenter", keepPopoverOpen);
       popover?.addEventListener("mouseleave", scheduleHidePopover);
+      popover?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-div-paid]");
+        if (btn && btn.dataset.divPaid) {
+          markDividendPaid(btn.dataset.divPaid);
+        }
+      });
 
       document.getElementById("editModal")?.addEventListener("click", e => {
         if (e.target.id === "editModal") closeModal();
