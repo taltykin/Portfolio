@@ -2805,13 +2805,47 @@
       }
     }
 
+    function syncHoldingByTradeDelta(refTrade, qtyDelta, totalDelta) {
+      const hIdx = holdings.findIndex(h =>
+        refTrade.ticker
+          ? (h.ticker && h.ticker.toUpperCase() === refTrade.ticker.toUpperCase())
+          : (h.category === refTrade.category && h.name === refTrade.name)
+      );
+      if (hIdx < 0) return;
+
+      const h = holdings[hIdx];
+      const oldInv = h.investedExact !== undefined ? h.investedExact : (h.qty * h.avgPrice);
+      const newQty = Number((h.qty + qtyDelta).toFixed(6));
+
+      if (newQty <= 0) {
+        holdings.splice(hIdx, 1);
+      } else {
+        const newInv = Math.max(0, Number((oldInv + totalDelta).toFixed(2)));
+        h.qty = newQty;
+        h.investedExact = newInv;
+        h.avgPrice = Number((newInv / newQty).toFixed(4));
+
+        if (parseInt(document.getElementById("editIndex").value, 10) === hIdx) {
+          document.getElementById("fQty").value = h.qty;
+          document.getElementById("fAvgPrice").value = h.avgPrice;
+        }
+      }
+    }
+
     function deleteTradeFromModal(id) {
+      const tr = tradeHistory.find(t => String(t.id) === String(id));
+      if (!tr) return;
+
       if (String(document.getElementById("mTradeEditId")?.value) === String(id)) {
         cancelEditTradeInModal();
       }
+
       tradeHistory = tradeHistory.filter(t => String(t.id) !== String(id));
+      syncHoldingByTradeDelta(tr, -tr.qty, -tr.total);
+
       persist();
       renderAssetHistoryList();
+      renderAll();
     }
 
     function renderAssetHistoryList() {
@@ -3249,12 +3283,13 @@
       if (editTradeId) {
         const trIdx = tradeHistory.findIndex(t => String(t.id) === String(editTradeId));
         if (trIdx >= 0) {
+          const oldTr = tradeHistory[trIdx];
           const editedTotal = (Number.isFinite(totalSpendCreate) && totalSpendCreate > 0)
             ? Number(totalSpendCreate.toFixed(2))
             : Number((qty * avgPrice).toFixed(2));
           const editedPrice = Number((editedTotal / qty).toFixed(4));
-          tradeHistory[trIdx] = {
-            ...tradeHistory[trIdx],
+          const updatedTr = {
+            ...oldTr,
             date: tradeDate,
             category,
             board: /^SU\d{5}RMFS\d$/.test(ticker) ? "TQOB" : board,
@@ -3265,10 +3300,22 @@
             price: editedPrice,
             total: editedTotal
           };
+          tradeHistory[trIdx] = updatedTr;
+
+          const sameAsset = oldTr.ticker
+            ? (oldTr.ticker.toUpperCase() === updatedTr.ticker.toUpperCase())
+            : (oldTr.category === updatedTr.category && oldTr.name === updatedTr.name);
+          if (sameAsset) {
+            syncHoldingByTradeDelta(updatedTr, updatedTr.qty - oldTr.qty, updatedTr.total - oldTr.total);
+          } else {
+            syncHoldingByTradeDelta(oldTr, -oldTr.qty, -oldTr.total);
+            syncHoldingByTradeDelta(updatedTr, updatedTr.qty, updatedTr.total);
+          }
         }
         cancelEditTradeInModal();
         persist();
         renderAssetHistoryList();
+        renderAll();
         return;
       }
 

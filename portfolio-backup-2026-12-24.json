@@ -1,0 +1,1191 @@
+{
+  "exportedAt": "2026-12-24T08:27:41.453Z",
+  "holdings": [
+    {
+      "ticker": "SU26247RMFS5",
+      "name": "ОФЗ 26247",
+      "issuer": "Минфин России (ОФЗ)",
+      "category": "Облигации",
+      "board": "TQOB",
+      "qty": 400,
+      "avgPrice": 885.35,
+      "investedExact": 354141,
+      "currPrice": 763.45,
+      "prevPrice": 765.36,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "SU26248RMFS3",
+      "name": "ОФЗ 26248",
+      "issuer": "Минфин России (ОФЗ)",
+      "category": "Облигации",
+      "board": "TQOB",
+      "qty": 400,
+      "avgPrice": 884.5,
+      "investedExact": 353798,
+      "currPrice": 760.4,
+      "prevPrice": 760.5,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10C8F3",
+      "name": "Брусника 002P-04",
+      "issuer": "Брусника",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 424,
+      "avgPrice": 987.5206,
+      "investedExact": 418708.75,
+      "currPrice": 705.5,
+      "prevPrice": 709,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10DA74",
+      "name": "Эталон-Финанс 002P-04",
+      "issuer": "Группа Эталон",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 340,
+      "avgPrice": 1005.7185,
+      "investedExact": 341944.3,
+      "currPrice": 736.3,
+      "prevPrice": 745.9,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10CM06",
+      "name": "АПРИ БО-002Р-11",
+      "issuer": "АПРИ",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 100,
+      "avgPrice": 1015.74,
+      "investedExact": 101574,
+      "currPrice": 485.2,
+      "prevPrice": 480,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10EST2",
+      "name": "Эталон-Финанс 002P-05",
+      "issuer": "Группа Эталон",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 400,
+      "avgPrice": 1004.7,
+      "investedExact": 401878.21,
+      "currPrice": 557.3,
+      "prevPrice": 557.5,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10ERC0",
+      "name": "АПРИ БО-002Р-14",
+      "issuer": "АПРИ",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 200,
+      "avgPrice": 1000.99,
+      "investedExact": 200197.57,
+      "currPrice": 400,
+      "prevPrice": 409.5,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10CZC7",
+      "name": "Аэрофьюэлз 002Р-06",
+      "issuer": "Аэрофьюэлз",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 200,
+      "avgPrice": 1025.4,
+      "investedExact": 205080,
+      "currPrice": 960.4,
+      "prevPrice": 960.6,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10FX18",
+      "name": "Фабрика ПО 001Р-01",
+      "issuer": "Фабрика ПО",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 100,
+      "avgPrice": 989.4,
+      "investedExact": 98940,
+      "currPrice": 935.5,
+      "prevPrice": 934.8,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "RU000A10D3S6",
+      "name": "Селигдар 001Р-06",
+      "issuer": "Селигдар",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 600,
+      "avgPrice": 990.065,
+      "investedExact": 594039,
+      "currPrice": 980.6,
+      "prevPrice": 978.4,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "",
+      "name": "Монеты Николая II",
+      "issuer": "Физическое золото",
+      "category": "Золото",
+      "board": "GOLD",
+      "qty": 5,
+      "avgPrice": 89983.52,
+      "investedExact": 449917.6,
+      "currPrice": 89983.52
+    },
+    {
+      "ticker": "XAUUSD",
+      "name": "ГПЗ 7.78 (2025-2018)",
+      "issuer": "Физическое золото",
+      "category": "Золото",
+      "board": "GOLD",
+      "qty": 4,
+      "avgPrice": 95475.25,
+      "investedExact": 381901,
+      "currPrice": 74727,
+      "prevPrice": 73821,
+      "pureGrams": 7.78,
+      "premium": 1
+    },
+    {
+      "ticker": "TRNFP",
+      "name": "Транснефть (ап)",
+      "issuer": "Транснефть",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 200,
+      "avgPrice": 1251.5,
+      "investedExact": 250300,
+      "currPrice": 955.8,
+      "prevPrice": 954.8
+    },
+    {
+      "ticker": "LKOH",
+      "name": "НК ЛУКОЙЛ",
+      "issuer": "ЛУКОЙЛ",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 40,
+      "avgPrice": 5380.66,
+      "investedExact": 215226.5,
+      "currPrice": 5249,
+      "prevPrice": 5264
+    },
+    {
+      "ticker": "NVTK",
+      "name": "НОВАТЭК",
+      "issuer": "НОВАТЭК",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 300,
+      "avgPrice": 1002.41,
+      "investedExact": 300724.3,
+      "currPrice": 910.2,
+      "prevPrice": 914.4
+    },
+    {
+      "ticker": "MGNT",
+      "name": "Магнит",
+      "issuer": "Магнит",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 60,
+      "avgPrice": 3478.45,
+      "investedExact": 208707,
+      "currPrice": 1484.5,
+      "prevPrice": 1478.5
+    },
+    {
+      "ticker": "X5",
+      "name": "Корп. центр ИКС 5",
+      "issuer": "ИКС 5 (X5 Group)",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 183,
+      "avgPrice": 2727.19,
+      "investedExact": 499076.1,
+      "currPrice": 1943.5,
+      "prevPrice": 1943
+    },
+    {
+      "ticker": "BELU",
+      "name": "НоваБев Групп",
+      "issuer": "НоваБев Групп",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 450,
+      "avgPrice": 431.54,
+      "investedExact": 194191.6,
+      "currPrice": 244.4,
+      "prevPrice": 243.4
+    },
+    {
+      "ticker": "NMTP",
+      "name": "НМТП",
+      "issuer": "НМТП",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 20000,
+      "avgPrice": 8.81,
+      "investedExact": 176200,
+      "currPrice": 6.08,
+      "prevPrice": 6.12
+    },
+    {
+      "ticker": "PLZL",
+      "name": "Полюс",
+      "issuer": "Полюс",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 60,
+      "avgPrice": 2302,
+      "investedExact": 138120,
+      "currPrice": 808,
+      "prevPrice": 801.6
+    },
+    {
+      "ticker": "NLMK",
+      "name": "НЛМК",
+      "issuer": "НЛМК",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 600,
+      "avgPrice": 118.13,
+      "investedExact": 70880,
+      "currPrice": 60.44,
+      "prevPrice": 60.72
+    },
+    {
+      "ticker": "GMKN",
+      "name": "ГМК Норильский никель",
+      "issuer": "Норникель",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 860,
+      "avgPrice": 122.84,
+      "investedExact": 105645,
+      "currPrice": 101,
+      "prevPrice": 100.16
+    },
+    {
+      "ticker": "CHMF",
+      "name": "Северсталь",
+      "issuer": "Северсталь",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 120,
+      "avgPrice": 992.82,
+      "investedExact": 119138.8,
+      "currPrice": 558.6,
+      "prevPrice": 562.2
+    },
+    {
+      "ticker": "SBERP",
+      "name": "Сбербанк (ап)",
+      "issuer": "Сбербанк",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 1100,
+      "avgPrice": 295.41,
+      "investedExact": 324948.89,
+      "currPrice": 276.07,
+      "prevPrice": 278.12
+    },
+    {
+      "ticker": "T",
+      "name": "Т-Технологии МКПАО ао",
+      "issuer": "Т-Технологии",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 400,
+      "avgPrice": 319.21,
+      "investedExact": 127682,
+      "currPrice": 271.74,
+      "prevPrice": 271.86
+    },
+    {
+      "ticker": "MOEX",
+      "name": "Московская Биржа",
+      "issuer": "Московская Биржа",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 500,
+      "avgPrice": 170.69,
+      "investedExact": 85345,
+      "currPrice": 162.02,
+      "prevPrice": 162.31
+    },
+    {
+      "ticker": "YDEX",
+      "name": "МКПАО Яндекс",
+      "issuer": "Яндекс",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 50,
+      "avgPrice": 4385.2,
+      "investedExact": 219260,
+      "currPrice": 3218.5,
+      "prevPrice": 3217
+    },
+    {
+      "ticker": "OZON",
+      "name": "МКПАО Озон",
+      "issuer": "Ozon",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 30,
+      "avgPrice": 4534.83,
+      "investedExact": 136045,
+      "currPrice": 3374.5,
+      "prevPrice": 3376.5
+    },
+    {
+      "ticker": "OZPH",
+      "name": "Озон Фармацевтика",
+      "issuer": "Озон Фармацевтика",
+      "category": "Акции",
+      "board": "TQBR",
+      "qty": 4000,
+      "avgPrice": 48.91,
+      "investedExact": 195630,
+      "currPrice": 41.65,
+      "prevPrice": 41.34
+    },
+    {
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "category": "Облигации",
+      "board": "TQCB",
+      "qty": 292,
+      "avgPrice": 1072.7771,
+      "investedExact": 313250.92,
+      "currPrice": 969.7,
+      "prevPrice": 962.2,
+      "faceValue": 1000
+    },
+    {
+      "ticker": "SU26254RMFS1",
+      "name": "ОФЗ 26254",
+      "issuer": "Минфин России (ОФЗ)",
+      "category": "Облигации",
+      "board": "TQOB",
+      "qty": 200,
+      "avgPrice": 831.74,
+      "investedExact": 166348,
+      "currPrice": 795.31,
+      "prevPrice": 797.12,
+      "faceValue": 1000
+    }
+  ],
+  "contributions": [
+    {
+      "id": 1,
+      "date": "2026-11-12",
+      "amount": 100000,
+      "note": "БКС (пополнение счета)"
+    },
+    {
+      "id": 2,
+      "date": "2026-11-12",
+      "amount": 100000,
+      "note": "Т-Инвестиции (пополнение счета)"
+    },
+    {
+      "id": 3,
+      "date": "2026-11-12",
+      "amount": 1452200,
+      "note": "Финам (пополнение счета)"
+    },
+    {
+      "id": 4,
+      "date": "2026-11-12",
+      "amount": 4072677.55,
+      "note": "Сбер (пополнение счета)"
+    },
+    {
+      "id": 5,
+      "date": "2026-11-12",
+      "amount": 381901,
+      "note": "Монеты ГПЗ"
+    },
+    {
+      "id": 6,
+      "date": "2026-11-12",
+      "amount": 449917.6,
+      "note": "Монеты цари (Николая II)"
+    },
+    {
+      "id": 1795114068909,
+      "date": "2026-11-19",
+      "amount": 172953,
+      "note": "Сбер"
+    },
+    {
+      "id": 1795982299852,
+      "date": "2026-11-29",
+      "amount": 5922.15,
+      "note": "сбер"
+    },
+    {
+      "id": 1796147390907,
+      "date": "2026-12-01",
+      "amount": 98512.84,
+      "note": "сбер"
+    },
+    {
+      "id": 1796421721478,
+      "date": "2026-12-04",
+      "amount": 125000,
+      "note": "сбер"
+    },
+    {
+      "id": 1796926383876,
+      "date": "2026-12-10",
+      "amount": 32140,
+      "note": "сбер"
+    },
+    {
+      "id": 1798099150485,
+      "date": "2026-12-23",
+      "amount": 295761.62,
+      "note": "сбер"
+    }
+  ],
+  "tradeHistory": [
+    {
+      "id": 1796930932606,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQOB",
+      "ticker": "SU26247RMFS5",
+      "name": "ОФЗ 26247",
+      "issuer": "Минфин России (ОФЗ)",
+      "qty": 400,
+      "price": 885.35,
+      "total": 354141,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932607,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQOB",
+      "ticker": "SU26248RMFS3",
+      "name": "ОФЗ 26248",
+      "issuer": "Минфин России (ОФЗ)",
+      "qty": 400,
+      "price": 884.5,
+      "total": 353798,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932608,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10C8F3",
+      "name": "Брусника 002P-04",
+      "issuer": "Брусника",
+      "qty": 424,
+      "price": 987.5206,
+      "total": 418708.75,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932609,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10DA74",
+      "name": "Эталон-Финанс 002P-04",
+      "issuer": "Группа Эталон",
+      "qty": 337,
+      "price": 1006.6636,
+      "total": 339245.65,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932610,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10CM06",
+      "name": "АПРИ БО-002Р-11",
+      "issuer": "АПРИ",
+      "qty": 100,
+      "price": 1015.74,
+      "total": 101574,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932611,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10EST2",
+      "name": "Эталон-Финанс 002P-05",
+      "issuer": "Группа Эталон",
+      "qty": 400,
+      "price": 1004.7,
+      "total": 401878.21,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932612,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10ERC0",
+      "name": "АПРИ БО-002Р-14",
+      "issuer": "АПРИ",
+      "qty": 200,
+      "price": 1000.99,
+      "total": 200197.57,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932613,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10CZC7",
+      "name": "Аэрофьюэлз 002Р-06",
+      "issuer": "Аэрофьюэлз",
+      "qty": 200,
+      "price": 1025.4,
+      "total": 205080,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932614,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10FX18",
+      "name": "Фабрика ПО 001Р-01",
+      "issuer": "Фабрика ПО",
+      "qty": 100,
+      "price": 989.4,
+      "total": 98940,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932615,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10D3S6",
+      "name": "Селигдар 001Р-06",
+      "issuer": "Селигдар",
+      "qty": 400,
+      "price": 988.8475,
+      "total": 395539,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932616,
+      "date": "2026-11-12",
+      "category": "Золото",
+      "board": "GOLD",
+      "ticker": "",
+      "name": "Монеты Николая II",
+      "issuer": "Физическое золото",
+      "qty": 5,
+      "price": 89983.52,
+      "total": 449917.6,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932617,
+      "date": "2026-11-12",
+      "category": "Золото",
+      "board": "GOLD",
+      "ticker": "XAUUSD",
+      "name": "ГПЗ 7.78 (2025-2018)",
+      "issuer": "Физическое золото",
+      "qty": 4,
+      "price": 95475.25,
+      "total": 381901,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932618,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "TRNFP",
+      "name": "Транснефть (ап)",
+      "issuer": "Транснефть",
+      "qty": 200,
+      "price": 1251.5,
+      "total": 250300,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932619,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "LKOH",
+      "name": "НК ЛУКОЙЛ",
+      "issuer": "ЛУКОЙЛ",
+      "qty": 40,
+      "price": 5380.66,
+      "total": 215226.5,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932620,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "NVTK",
+      "name": "НОВАТЭК",
+      "issuer": "НОВАТЭК",
+      "qty": 300,
+      "price": 1002.41,
+      "total": 300724.3,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932621,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "MGNT",
+      "name": "Магнит",
+      "issuer": "Магнит",
+      "qty": 60,
+      "price": 3478.45,
+      "total": 208707,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932622,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "X5",
+      "name": "Корп. центр ИКС 5",
+      "issuer": "ИКС 5 (X5 Group)",
+      "qty": 183,
+      "price": 2727.19,
+      "total": 499076.1,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932623,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "BELU",
+      "name": "НоваБев Групп",
+      "issuer": "НоваБев Групп",
+      "qty": 450,
+      "price": 431.54,
+      "total": 194191.6,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932624,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "NMTP",
+      "name": "НМТП",
+      "issuer": "НМТП",
+      "qty": 20000,
+      "price": 8.81,
+      "total": 176200,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932625,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "PLZL",
+      "name": "Полюс",
+      "issuer": "Полюс",
+      "qty": 60,
+      "price": 2302,
+      "total": 138120,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932626,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "NLMK",
+      "name": "НЛМК",
+      "issuer": "НЛМК",
+      "qty": 600,
+      "price": 118.13,
+      "total": 70880,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932627,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "GMKN",
+      "name": "ГМК Норильский никель",
+      "issuer": "Норникель",
+      "qty": 860,
+      "price": 122.84,
+      "total": 105645,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932628,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "CHMF",
+      "name": "Северсталь",
+      "issuer": "Северсталь",
+      "qty": 120,
+      "price": 992.82,
+      "total": 119138.8,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932629,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "SBERP",
+      "name": "Сбербанк (ап)",
+      "issuer": "Сбербанк",
+      "qty": 1100,
+      "price": 295.41,
+      "total": 324948.89,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932630,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "T",
+      "name": "Т-Технологии МКПАО ао",
+      "issuer": "Т-Технологии",
+      "qty": 400,
+      "price": 319.21,
+      "total": 127682,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932631,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "MOEX",
+      "name": "Московская Биржа",
+      "issuer": "Московская Биржа",
+      "qty": 500,
+      "price": 170.69,
+      "total": 85345,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932632,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "YDEX",
+      "name": "МКПАО Яндекс",
+      "issuer": "Яндекс",
+      "qty": 50,
+      "price": 4385.2,
+      "total": 219260,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932633,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "OZON",
+      "name": "МКПАО Озон",
+      "issuer": "Ozon",
+      "qty": 30,
+      "price": 4534.83,
+      "total": 136045,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932634,
+      "date": "2026-11-12",
+      "category": "Акции",
+      "board": "TQBR",
+      "ticker": "OZPH",
+      "name": "Озон Фармацевтика",
+      "issuer": "Озон Фармацевтика",
+      "qty": 4000,
+      "price": 48.91,
+      "total": 195630,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932635,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 135,
+      "price": 1018.7415,
+      "total": 137530.1,
+      "note": "Покупка"
+    },
+    {
+      "id": 1796930932636,
+      "date": "2026-11-12",
+      "category": "Облигации",
+      "board": "TQOB",
+      "ticker": "SU26254RMFS1",
+      "name": "ОФЗ 26254",
+      "issuer": "Минфин России (ОФЗ)",
+      "qty": 200,
+      "price": 831.74,
+      "total": 166348,
+      "note": "Покупка"
+    },
+    {
+      "id": 1797377721687,
+      "date": "2026-12-15",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 16,
+      "price": 1017.9837,
+      "total": 16287.74,
+      "note": "Докупка"
+    },
+    {
+      "id": 1797444719847,
+      "date": "2026-12-16",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10DA74",
+      "name": "Эталон-Финанс 002P-04",
+      "issuer": "Группа Эталон",
+      "qty": 3,
+      "price": 899.55,
+      "total": 2698.65,
+      "note": "Докупка"
+    },
+    {
+      "id": 1797444844480,
+      "date": "2026-12-16",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 37,
+      "price": 1021.14,
+      "total": 37782.18,
+      "note": "Докупка"
+    },
+    {
+      "id": 1797979725699,
+      "date": "2026-12-21",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 2,
+      "price": 1010.52,
+      "total": 2021.04,
+      "note": "Докупка"
+    },
+    {
+      "id": 1797979751063,
+      "date": "2026-12-22",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 1,
+      "price": 1003.42,
+      "total": 1003.42,
+      "note": "Докупка"
+    },
+    {
+      "id": 1798059482197,
+      "date": "2026-12-23",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 100,
+      "price": 999.07,
+      "total": 99907,
+      "note": "Докупка"
+    },
+    {
+      "id": 1798059562051,
+      "date": "2026-12-23",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10D3S6",
+      "name": "Селигдар 001Р-06",
+      "issuer": "Селигдар",
+      "qty": 200,
+      "price": 992.5,
+      "total": 198500,
+      "note": "Докупка"
+    },
+    {
+      "id": 1798059636257,
+      "date": "2026-12-23",
+      "category": "Облигации",
+      "board": "TQCB",
+      "ticker": "RU000A10E4Y1",
+      "name": "Аэрфью3Р01",
+      "issuer": "Аэрофьюэлз",
+      "qty": 1,
+      "price": 1003.42,
+      "total": 1003.42,
+      "note": "Докупка"
+    }
+  ],
+  "historySnapshots": [
+    {
+      "date": "2026-11-12",
+      "value": 6034910.6,
+      "costBasis": 6855832.16,
+      "contrib": 6556696.15
+    },
+    {
+      "date": "2026-11-18",
+      "value": 5955192.9,
+      "costBasis": 6857643.84,
+      "contrib": 6556696.15
+    },
+    {
+      "date": "2026-11-19",
+      "value": 6092023.7,
+      "costBasis": 7055279.84,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-21",
+      "value": 5950033.3,
+      "costBasis": 7055279.84,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-22",
+      "value": 5997075.9,
+      "costBasis": 7055279.84,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-23",
+      "value": 5981535.9,
+      "costBasis": 7055279.84,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-25",
+      "value": 6017858.4,
+      "costBasis": 7065613.4,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-26",
+      "value": 6004952.1,
+      "costBasis": 7065613.4,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-27",
+      "value": 6034549,
+      "costBasis": 7065613.4,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-28",
+      "value": 6034549,
+      "costBasis": 7065613.4,
+      "contrib": 6729649.15
+    },
+    {
+      "date": "2026-11-29",
+      "value": 6022369.4,
+      "costBasis": 7065613.4,
+      "contrib": 6735571.3
+    },
+    {
+      "date": "2026-11-30",
+      "value": 5990676,
+      "costBasis": 7065613.4,
+      "contrib": 6735571.3
+    },
+    {
+      "date": "2026-12-01",
+      "value": 6027819.1,
+      "costBasis": 7167585.4,
+      "contrib": 6834084.14
+    },
+    {
+      "date": "2026-12-02",
+      "value": 6053626.4,
+      "costBasis": 7187914.8,
+      "contrib": 6834084.14
+    },
+    {
+      "date": "2026-12-03",
+      "value": 6062896.2,
+      "costBasis": 7200106.92,
+      "contrib": 6834084.14
+    },
+    {
+      "date": "2026-12-04",
+      "value": 6194588.8,
+      "costBasis": 7366454.92,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-05",
+      "value": 6203136.8,
+      "costBasis": 7366454.92,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-06",
+      "value": 6196032.9,
+      "costBasis": 7366454.92,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-07",
+      "value": 6149360,
+      "costBasis": 7369491.5,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-08",
+      "value": 6071101.6,
+      "costBasis": 7369491.5,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-09",
+      "value": 6039439.7,
+      "costBasis": 7371919.07,
+      "contrib": 6959084.14
+    },
+    {
+      "date": "2026-12-10",
+      "value": 6070624.8,
+      "costBasis": 7371919.07,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-11",
+      "value": 6033633.8,
+      "costBasis": 7371919.07,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-12",
+      "value": 6027353.2,
+      "costBasis": 7371919.07,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-13",
+      "value": 6036711.9,
+      "costBasis": 7371919.07,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-14",
+      "value": 6039292,
+      "costBasis": 7371919.07,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-15",
+      "value": 6069199.4,
+      "costBasis": 7387733.47,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-16",
+      "value": 6099103.2,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-17",
+      "value": 6037126.6,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-18",
+      "value": 5962542.6,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-19",
+      "value": 5943001.2,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-20",
+      "value": 5943757.2,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-21",
+      "value": 5772612.7,
+      "costBasis": 7428214.3,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-22",
+      "value": 5756303.2,
+      "costBasis": 7449428.12,
+      "contrib": 6991224.14
+    },
+    {
+      "date": "2026-12-23",
+      "value": 6086753.5,
+      "costBasis": 7748838.54,
+      "contrib": 7286985.76
+    },
+    {
+      "date": "2026-12-24",
+      "value": 6086753.5,
+      "costBasis": 7748838.54,
+      "contrib": 7286985.76
+    }
+  ]
+}
