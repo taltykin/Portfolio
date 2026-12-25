@@ -3783,49 +3783,73 @@
             legend: { display: false },
             tooltip: {
               position: "currentValuePoint",
-              backgroundColor: "#ffffff",
-              titleColor: "#1d1d1f",
-              bodyColor: "#1d1d1f",
-              footerColor: "#6e6e73",
-              borderColor: "#d2d2d7",
-              borderWidth: 1,
-              titleFont: { size: 13, weight: "700", family: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif' },
-              bodyFont: { size: 12.5, weight: "500", family: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif' },
-              footerFont: { size: 12, weight: "500", family: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif' },
-              titleMarginBottom: 8,
-              bodySpacing: 6,
-              footerMarginTop: 8,
-              padding: { top: 12, bottom: 12, left: 14, right: 14 },
-              cornerRadius: 14,
-              usePointStyle: true,
-              boxWidth: 8,
-              boxHeight: 8,
-              boxPadding: 6,
-              callbacks: {
-                labelColor: c => ({
-                  borderColor: c.dataset.pillColor || "#0071e3",
-                  backgroundColor: c.dataset.pillColor || "#0071e3"
-                }),
-                label: c => `${c.dataset.label}: ${fmtMoney(c.raw || 0)}`,
-                footer: items => {
-                  const valItem = items.find(i => i.dataset.label === "Текущая стоимость");
-                  const costItem = items.find(i => i.dataset.label === "Себестоимость бумаг");
-                  const invItem = items.find(i => i.dataset.label === "Вложено денег");
-                  if (valItem && costItem && invItem) {
-                    const val = valItem.raw || 0;
-                    const cost = costItem.raw || 0;
-                    const inv = invItem.raw || 0;
-                    const totalDiff = val - inv;
-                    const reinvDiff = cost - inv;
-                    const tSign = totalDiff > 0 ? "+" : "";
-                    const rSign = reinvDiff > 0 ? "+" : "";
-                    return [
-                      `Реинвест (купоны/див./маржа): ${rSign}${fmtMoney(reinvDiff)}`,
-                      `Итоговый результат: ${tSign}${fmtMoney(totalDiff)}`
-                    ];
-                  }
-                  return [];
+              enabled: false,
+              external: context => {
+                const { chart, tooltip } = context;
+                let el = document.getElementById("growthExternalTooltip");
+                if (!el) {
+                  el = document.createElement("div");
+                  el.id = "growthExternalTooltip";
+                  el.style.cssText = "position:fixed;z-index:1006;pointer-events:none;background:#ffffff;color:#1d1d1f;border:1px solid #d2d2d7;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,0.12);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif;font-size:12.5px;line-height:1.4;min-width:255px;max-width:calc(100vw - 24px);transition:opacity 0.1s ease;";
+                  document.body.appendChild(el);
                 }
+                if (tooltip.opacity === 0) {
+                  el.style.opacity = "0";
+                  return;
+                }
+                const items = tooltip.dataPoints || [];
+                if (!items.length) return;
+                const title = tooltip.title?.[0] || "";
+                const rowsHtml = items.map(dp => {
+                  const color = dp.dataset.pillColor || "#0071e3";
+                  return `
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:5px;">
+                      <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;"></span>
+                      <span style="color:#1d1d1f;font-weight:500;">${escapeHtml(dp.dataset.label)}:</span>
+                      <span style="color:#1d1d1f;font-weight:600;font-variant-numeric:tabular-nums;">${fmtMoney(dp.raw || 0)}</span>
+                    </div>
+                  `;
+                }).join("");
+
+                let footerHtml = "";
+                const valItem = items.find(i => i.dataset.label === "Текущая стоимость");
+                const costItem = items.find(i => i.dataset.label === "Себестоимость бумаг");
+                const invItem = items.find(i => i.dataset.label === "Вложено денег");
+                if (valItem && costItem && invItem) {
+                  const val = valItem.raw || 0;
+                  const cost = costItem.raw || 0;
+                  const inv = invItem.raw || 0;
+                  const totalDiff = val - inv;
+                  const reinvDiff = cost - inv;
+                  const tSign = totalDiff > 0 ? "+" : "";
+                  const rSign = reinvDiff > 0 ? "+" : "";
+                  footerHtml = `
+                    <div style="margin-top:8px;padding-top:7px;border-top:1px solid #e8e8ed;font-size:12px;color:#6e6e73;font-variant-numeric:tabular-nums;">
+                      <div>Реинвест (купоны/див./маржа): ${rSign}${fmtMoney(reinvDiff)}</div>
+                      <div style="margin-top:2px;">Итоговый результат: ${tSign}${fmtMoney(totalDiff)}</div>
+                    </div>
+                  `;
+                }
+
+                el.innerHTML = `<div style="font-size:13px;font-weight:700;color:#1d1d1f;margin-bottom:4px;">${escapeHtml(title)}</div>${rowsHtml}${footerHtml}`;
+                el.style.opacity = "1";
+
+                const rect = chart.canvas.getBoundingClientRect();
+                const tipW = el.offsetWidth || 275;
+                const tipH = el.offsetHeight || 150;
+                const caretScreenX = rect.left + (tooltip.caretX || 0);
+
+                // Выносим тултип за пределы области графика (сверху или снизу),
+                // чтобы сам график и все линии оставались полностью видны
+                let left = caretScreenX - tipW / 2;
+                left = Math.max(12, Math.min(window.innerWidth - tipW - 12, left));
+
+                let top = rect.top - tipH - 10;
+                if (top < 12) {
+                  top = rect.bottom + 8;
+                }
+                el.style.left = `${left}px`;
+                el.style.top = `${top}px`;
               }
             }
           },
