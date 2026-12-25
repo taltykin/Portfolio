@@ -3709,43 +3709,57 @@
               label: "Текущая стоимость",
               data: valueSeries,
               pillColor: "#0071e3",
-              borderColor: "#ffffff",
-              borderWidth: 1.8,
-              backgroundColor: "rgba(0, 113, 227, 0.34)",
+              borderColor: "#0071e3",
+              borderWidth: 2.2,
+              backgroundColor: "rgba(0, 113, 227, 0.10)",
               pointRadius: labels.length <= 2 ? 4 : 0,
               pointHoverRadius: 5,
               pointBackgroundColor: "#0071e3",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 1.5,
               fill: "start",
               tension: 0.42,
-              order: 3
+              order: 1
             },
             {
               label: "Себестоимость бумаг",
               data: costSeries,
               pillColor: "#34a853",
-              borderColor: "#ffffff",
-              borderWidth: 1.8,
-              backgroundColor: "rgba(52, 168, 83, 0.42)",
+              borderColor: "#34a853",
+              borderWidth: 2,
+              backgroundColor: "rgba(52, 168, 83, 0.14)",
               pointRadius: labels.length <= 2 ? 4 : 0,
               pointHoverRadius: 5,
               pointBackgroundColor: "#34a853",
-              fill: "start",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 1.5,
+              fill: {
+                target: 2,
+                above: "rgba(52, 168, 83, 0.14)",
+                below: "rgba(230, 126, 34, 0.12)"
+              },
               tension: 0.42,
-              order: 2
+              order: 3
             },
             {
               label: "Вложено денег",
               data: contribSeries,
               pillColor: "#e67e22",
-              borderColor: "#ffffff",
-              borderWidth: 1.8,
-              backgroundColor: "rgba(230, 126, 34, 0.48)",
+              borderColor: "#e67e22",
+              borderWidth: 2,
+              backgroundColor: "rgba(230, 126, 34, 0.13)",
               pointRadius: labels.length <= 2 ? 4 : 0,
               pointHoverRadius: 5,
               pointBackgroundColor: "#e67e22",
-              fill: "start",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 1.5,
+              fill: {
+                target: 0,
+                above: "rgba(230, 126, 34, 0.13)",
+                below: "rgba(0, 113, 227, 0.12)"
+              },
               tension: 0.42,
-              order: 1
+              order: 2
             }
           ]
         },
