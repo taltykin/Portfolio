@@ -3689,6 +3689,15 @@
       const span = Math.max(maxVal - minVal, maxVal * 0.12);
       const yMin = Math.max(0, Math.floor((minVal - span * 0.45) / 100000) * 100000);
 
+      if (Chart.Tooltip && Chart.Tooltip.positioners && !Chart.Tooltip.positioners.currentValuePoint) {
+        Chart.Tooltip.positioners.currentValuePoint = function(items) {
+          if (!items || !items.length) return false;
+          const target = items.find(i => i.datasetIndex === 0) || items[0];
+          const pos = target.element.tooltipPosition();
+          return { x: pos.x, y: pos.y };
+        };
+      }
+
       const ctx = document.getElementById("growthChart").getContext("2d");
       if (growthChart) {
         growthChart.data.labels = labels;
@@ -3773,6 +3782,7 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              position: "currentValuePoint",
               backgroundColor: "#ffffff",
               titleColor: "#1d1d1f",
               bodyColor: "#1d1d1f",
